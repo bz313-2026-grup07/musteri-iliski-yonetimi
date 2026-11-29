@@ -12,7 +12,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Giriş başarılı olunca user dolar ve kullanıcı geldiği sayfaya döner
   if (user) return <Navigate to={location.state?.from?.pathname || '/'} replace />;
 
   async function onSubmit(e) {
@@ -65,7 +64,7 @@ export default function Login() {
 
           {import.meta.env.DEV && (
             <p className="text-body-secondary small mt-4 mb-0">
-              Geliştirme hesapları: yonetim@, satis1@ veya teknik@rosebud.test, parola Parola123!
+              Geliştirme hesapları: yonetim@, satis1@ veya teknik@pracrm.test, parola Parola123!
             </p>
           )}
         </form>

@@ -1,8 +1,8 @@
 {
-  "name": "rosebud-server",
+  "name": "pracrm-server",
   "version": "0.1.0",
   "private": true,
-  "description": "PraSoft CRM (Rosebud) - REST API",
+  "description": "PRACRM - REST API",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

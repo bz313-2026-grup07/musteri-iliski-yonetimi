@@ -1,4 +1,4 @@
-# Müşteri İlişki Yönetimi Yazılımı (Rosebud)
+# PRACRM: Müşteri İlişkileri Yönetimi
 
 BZ313 Yazılım Mühendisliği dersi kapsamında **Prasoft Yazılım** için geliştirilen web tabanlı CRM. Müşteri kayıtları, görüşme notları, satış teklifleri, destek biletleri ve günlük çağrı analizi tek platformda toplanır.
 
@@ -39,9 +39,9 @@ npm run dev            # http://localhost:5173
 
 | E-posta | Rol |
 |---|---|
-| yonetim@rosebud.test | Yönetim (her şey + kullanıcı yönetimi) |
-| satis1@rosebud.test, satis2@rosebud.test | Satış |
-| teknik@rosebud.test | Teknik |
+| yonetim@pracrm.test | Yönetim (her şey + kullanıcı yönetimi) |
+| satis1@pracrm.test, satis2@pracrm.test | Satış |
+| teknik@pracrm.test | Teknik |
 
 Fizibilitedeki hacimle (16.000 müşteri, 50.000 çağrı) denemek için:
 ```bash
@@ -53,7 +53,7 @@ SEED_CUSTOMERS=16000 SEED_CALLS=50000 npm run seed
 | Komut | Ne yapar |
 |---|---|
 | `npm run dev` | API'yi otomatik yeniden başlatmalı çalıştırır |
-| `npm test` | Testleri `rosebud_test` veritabanında çalıştırır |
+| `npm test` | Testleri `pracrm_test` veritabanında çalıştırır |
 | `npm run lint` | Kod denetimi |
 | `npm run migrate:make -- isim` | Yeni migration dosyası açar |
 | `npm run db:reset` | Veritabanını sıfırlar, migration ve seed'i yeniden çalıştırır |

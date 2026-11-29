@@ -6,22 +6,22 @@ afterAll(() => db.destroy());
 describe('Giriş', () => {
   test('doğru bilgilerle token döner, parola özeti dönmez', async () => {
     const res = await request(app).post('/api/auth/login')
-      .send({ email: 'satis1@rosebud.test', password: 'Parola123!' });
+      .send({ email: 'satis1@pracrm.test', password: 'Parola123!' });
     expect(res.status).toBe(200);
     expect(res.body.token).toBeDefined();
-    expect(res.body.user).toMatchObject({ email: 'satis1@rosebud.test', role: 'satis' });
+    expect(res.body.user).toMatchObject({ email: 'satis1@pracrm.test', role: 'satis' });
     expect(JSON.stringify(res.body)).not.toMatch(/password/);
   });
 
   test('yanlış parola 401', async () => {
     const res = await request(app).post('/api/auth/login')
-      .send({ email: 'satis1@rosebud.test', password: 'yanlis' });
+      .send({ email: 'satis1@pracrm.test', password: 'yanlis' });
     expect(res.status).toBe(401);
   });
 
   test('olmayan kullanıcı da aynı 401 mesajını alır', async () => {
-    const a = await request(app).post('/api/auth/login').send({ email: 'yok@rosebud.test', password: 'x' });
-    const b = await request(app).post('/api/auth/login').send({ email: 'satis1@rosebud.test', password: 'x' });
+    const a = await request(app).post('/api/auth/login').send({ email: 'yok@pracrm.test', password: 'x' });
+    const b = await request(app).post('/api/auth/login').send({ email: 'satis1@pracrm.test', password: 'x' });
     expect(a.status).toBe(401);
     expect(a.body.error).toBe(b.body.error);
   });
@@ -41,10 +41,10 @@ describe('Giriş', () => {
 
   test('pasif kullanıcının mevcut token\'ı reddedilir', async () => {
     const token = await tokenFor('teknik');
-    await db('users').where({ email: 'teknik@rosebud.test' }).update({ is_active: false });
+    await db('users').where({ email: 'teknik@pracrm.test' }).update({ is_active: false });
     const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(401);
-    await db('users').where({ email: 'teknik@rosebud.test' }).update({ is_active: true });
+    await db('users').where({ email: 'teknik@pracrm.test' }).update({ is_active: true });
   });
 });
 
@@ -85,7 +85,7 @@ describe('Yetkilendirme (5.4 güvenlik gereksinimi)', () => {
   test('yonetim kullanıcı oluşturabilir', async () => {
     const token = await tokenFor('yonetim');
     const res = await request(app).post('/api/users').set('Authorization', `Bearer ${token}`)
-      .send({ fullName: 'Yeni Satış', email: 'yeni@rosebud.test', password: '12345678', role: 'satis' });
+      .send({ fullName: 'Yeni Satış', email: 'yeni@pracrm.test', password: '12345678', role: 'satis' });
     expect(res.status).toBe(201);
     expect(res.body.data.password_hash).toBeUndefined();
   });
