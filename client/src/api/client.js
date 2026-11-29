@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const TOKEN_KEY = 'rosebud_token';
+const TOKEN_KEY = 'pracrm_token';
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),

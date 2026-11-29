@@ -1,19 +1,19 @@
 services:
   db:
     image: postgres:16
-    container_name: rosebud-db
+    container_name: pracrm-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: rosebud
-      POSTGRES_PASSWORD: rosebud
-      POSTGRES_DB: rosebud
+      POSTGRES_USER: pracrm
+      POSTGRES_PASSWORD: pracrm
+      POSTGRES_DB: pracrm
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./server/src/db/init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rosebud"]
+      test: ["CMD-SHELL", "pg_isready -U pracrm"]
       interval: 5s
       timeout: 5s
       retries: 10

@@ -64,7 +64,7 @@ export default function Login() {
 
           {import.meta.env.DEV && (
             <p className="text-body-secondary small mt-4 mb-0">
-              Geliştirme hesapları: yonetim@, satis1@ veya teknik@rosebud.test, parola Parola123!
+              Geliştirme hesapları: yonetim@, satis1@ veya teknik@pracrm.test, parola Parola123!
             </p>
           )}
         </form>

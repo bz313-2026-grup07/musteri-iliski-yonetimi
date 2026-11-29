@@ -19,9 +19,9 @@ exports.seed = async function seed(knex) {
 
   const hash = await bcrypt.hash(DEV_PASSWORD, 10);
   await knex('users').insert([
-    { full_name: 'Yönetici Demo', email: 'yonetim@rosebud.test', password_hash: hash, role: 'yonetim' },
-    { full_name: 'Satış Demo 1', email: 'satis1@rosebud.test', password_hash: hash, role: 'satis' },
-    { full_name: 'Satış Demo 2', email: 'satis2@rosebud.test', password_hash: hash, role: 'satis' },
-    { full_name: 'Teknik Demo', email: 'teknik@rosebud.test', password_hash: hash, role: 'teknik' },
+    { full_name: 'Yönetici Demo', email: 'yonetim@pracrm.test', password_hash: hash, role: 'yonetim' },
+    { full_name: 'Satış Demo 1', email: 'satis1@pracrm.test', password_hash: hash, role: 'satis' },
+    { full_name: 'Satış Demo 2', email: 'satis2@pracrm.test', password_hash: hash, role: 'satis' },
+    { full_name: 'Teknik Demo', email: 'teknik@pracrm.test', password_hash: hash, role: 'teknik' },
   ]);
 };
