@@ -89,9 +89,12 @@ Kurallar:
 | GET | `/api/tickets/:id` (id veya `TKT-000012`) | giriş yapmış |
 | POST | `/api/tickets` | giriş yapmış (tüm roller) |
 | PATCH | `/api/tickets/:id` | teknik |
+| GET, POST | `/api/tickets/:id/messages` | giriş yapmış |
+| GET, POST | `/api/tickets/:id/attachments` (POST: multipart, alan `files`) | giriş yapmış |
+| GET | `/api/attachments/:id/download` | giriş yapmış |
 | GET | `/api/dashboard/daily?date=YYYY-MM-DD` | giriş yapmış |
 | GET | `/api/health` | herkese açık |
 
 Ayrıntılı örnekler: `docs/api/biletler.md`
 
-Sıradaki modüller: `interactions`, `offers`, bilet mesajları ve ekleri (#15), `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).
+Sıradaki modüller: `interactions`, `offers`, `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).
