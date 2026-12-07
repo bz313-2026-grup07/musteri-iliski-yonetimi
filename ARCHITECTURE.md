@@ -102,4 +102,4 @@ Kurallar:
 
 Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`
 
-Sıradaki modüller: `offers`, bilet mesajları ve ekleri (#15), `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).
+Sıradaki modüller: bilet mesajları ve ekleri (#15), `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).
