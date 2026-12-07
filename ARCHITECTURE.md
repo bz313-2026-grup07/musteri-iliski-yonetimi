@@ -89,9 +89,13 @@ Kurallar:
 | GET | `/api/tickets/:id` (id veya `TKT-000012`) | giriş yapmış |
 | POST | `/api/tickets` | giriş yapmış (tüm roller) |
 | PATCH | `/api/tickets/:id` | teknik |
+| GET | `/api/interactions?customerId=&userId=me&channel=&from=&to=&followUp=pending\|overdue` | giriş yapmış |
+| GET | `/api/interactions/:id` | giriş yapmış |
+| POST | `/api/interactions` | satis |
+| PATCH, DELETE | `/api/interactions/:id` | satis (yalnızca kendi notu; yönetim hepsini) |
 | GET | `/api/dashboard/daily?date=YYYY-MM-DD` | giriş yapmış |
 | GET | `/api/health` | herkese açık |
 
-Ayrıntılı örnekler: `docs/api/biletler.md`
+Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`
 
-Sıradaki modüller: `interactions`, `offers`, bilet mesajları ve ekleri (#15), `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).
+Sıradaki modüller: `offers`, bilet mesajları ve ekleri (#15), `imports` (CSV), `integrations` (API anahtarıyla sürekli aktarım).

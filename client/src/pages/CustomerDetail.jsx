@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/useAuth';
-import { ROLES } from '../constants';
+import { ROLES, INTERACTION_CHANNELS } from '../constants';
 import CustomerForm from '../components/CustomerForm';
+import InteractionForm from '../components/InteractionForm';
 import Panel from '../components/Panel';
 
 const TYPE_META = {
@@ -11,6 +12,8 @@ const TYPE_META = {
   offer: { label: 'Teklif', cls: 'text-bg-success' },
   ticket: { label: 'Bilet', cls: 'text-bg-warning' },
 };
+
+const CHANNEL_LABEL = Object.fromEntries(INTERACTION_CHANNELS.map((c) => [c.value, c.label]));
 
 const fmt = (d) => new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -21,12 +24,23 @@ export default function CustomerDetail() {
   const [timeline, setTimeline] = useState([]);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  const [addingNote, setAddingNote] = useState(false);
 
   useEffect(() => {
     Promise.all([api.get(`/customers/${id}`), api.get(`/customers/${id}/timeline`)])
       .then(([c, t]) => { setCustomer(c.data.data); setTimeline(t.data.data); })
       .catch((err) => setError(errorMessage(err)));
   }, [id]);
+
+  async function onNoteSaved() {
+    setAddingNote(false);
+    try {
+      const res = await api.get(`/customers/${id}/timeline`);
+      setTimeline(res.data.data);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
 
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (!customer) return <p className="text-muted">Yükleniyor…</p>;
@@ -71,7 +85,18 @@ export default function CustomerDetail() {
         </section>
 
         <div className="col-lg-8">
-          <Panel title="İletişim geçmişi" icon="clock-history">
+          <Panel
+            title="İletişim geçmişi"
+            icon="clock-history"
+            actions={hasRole(ROLES.SALES) && !addingNote && (
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => setAddingNote(true)}>
+                <i className="bi bi-plus-lg me-1" aria-hidden="true" />Görüşme notu ekle
+              </button>
+            )}
+          >
+          {addingNote && (
+            <InteractionForm customerId={customer.id} onSaved={onNoteSaved} onCancel={() => setAddingNote(false)} />
+          )}
           {timeline.length === 0 && <p className="text-muted">Henüz kayıt yok.</p>}
           <ol className="list-group">
             {timeline.map((item) => (
@@ -82,7 +107,9 @@ export default function CustomerDetail() {
                   <small className="text-body-secondary">{fmt(item.at)}</small>
                 </div>
                 {item.body && <div className="small mt-1">{item.body}</div>}
-                <div className="small text-body-secondary">{item.subtype}, {item.user_name}</div>
+                <div className="small text-body-secondary">
+                  {item.type === 'interaction' ? CHANNEL_LABEL[item.subtype] ?? item.subtype : item.subtype}, {item.user_name}
+                </div>
               </li>
             ))}
           </ol>

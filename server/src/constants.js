@@ -25,6 +25,13 @@ const OFFER_STATUS = Object.freeze({
   REJECTED: 'reddedildi',
 });
 
+const INTERACTION_CHANNEL = Object.freeze({
+  PHONE: 'telefon',
+  EMAIL: 'eposta',
+  MEETING: 'toplanti',
+  OTHER: 'diger',
+});
+
 const CALL_DIRECTION = Object.freeze({
   INBOUND: 'gelen',
   OUTBOUND: 'giden',
@@ -36,5 +43,6 @@ module.exports = {
   TICKET_STATUS,
   TICKET_CATEGORY,
   OFFER_STATUS,
+  INTERACTION_CHANNEL,
   CALL_DIRECTION,
 };
