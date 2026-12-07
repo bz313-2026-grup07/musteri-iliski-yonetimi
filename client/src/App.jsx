@@ -6,6 +6,8 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
+import Offers from './pages/Offers';
+import OfferDetail from './pages/OfferDetail';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
 
@@ -30,7 +32,8 @@ export default function App() {
               <Route path="musteriler/:id" element={<CustomerDetail />} />
 
               <Route path="biletler" element={<Placeholder note="KT2 kapsamında geliştiriliyor." />} />
-              <Route path="teklifler" element={<Placeholder note="KT3 kapsamında geliştiriliyor." />} />
+              <Route path="teklifler" element={<Offers />} />
+              <Route path="teklifler/:id" element={<OfferDetail />} />
 
               <Route path="bildirimler" element={<Placeholder />} />
               <Route path="myd" element={<Placeholder />} />

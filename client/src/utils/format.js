@@ -10,6 +10,16 @@ export function formatDuration(totalSeconds) {
   return `${seconds} sn`;
 }
 
+export const formatMoney = (amount, currency = 'TRY') => new Intl.NumberFormat('tr-TR', {
+  style: 'currency', currency, minimumFractionDigits: 2,
+}).format(amount);
+
+// "YYYY-AA-GG" metni new Date ile UTC sayılıp bir gün kayabilir; gün olarak gösteriyoruz.
+export function formatDate(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 // sv-SE yereli tarihi doğrudan YYYY-MM-DD biçiminde verir.
 export const todayIstanbul = () => new Date().toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
 

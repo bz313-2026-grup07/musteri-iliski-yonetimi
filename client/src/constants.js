@@ -10,6 +10,26 @@ export const ROLE_LABELS = {
   [ROLES.SUPPORT]: 'Teknik',
 };
 
+// Teklif değerleri ve izin verilen geçişler sunucudaki server/src/constants.js ile aynı olmalı.
+export const OFFER_STATUSES = [
+  { value: 'hazirlandi', label: 'Hazırlandı', chip: 'chip-draft' },
+  { value: 'sunuldu', label: 'Sunuldu', chip: 'chip-sent' },
+  { value: 'onaylandi', label: 'Onaylandı', chip: 'chip-accepted' },
+  { value: 'reddedildi', label: 'Reddedildi', chip: 'chip-rejected' },
+];
+
+export const OFFER_NEXT_STEPS = {
+  hazirlandi: [{ to: 'sunuldu', label: 'Müşteriye sunuldu', icon: 'send', cls: 'btn-primary' }],
+  sunuldu: [
+    { to: 'onaylandi', label: 'Onaylandı', icon: 'check2-circle', cls: 'btn-success' },
+    { to: 'reddedildi', label: 'Reddedildi', icon: 'x-circle', cls: 'btn-outline-danger' },
+  ],
+  onaylandi: [],
+  reddedildi: [],
+};
+
+export const CURRENCIES = ['TRY', 'USD', 'EUR'];
+
 export const TIMEZONE = 'Europe/Istanbul';
 
 export const INTERACTION_CHANNELS = [
