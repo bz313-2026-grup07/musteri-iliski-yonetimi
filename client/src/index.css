@@ -435,6 +435,17 @@ main:focus {
 }
 .chip-in { background: #e3f5ee; color: #0b7a55; }
 .chip-out { background: #e5eefc; color: #2459b3; }
+/* bilet durumları: ticket rengi kehribar, bitenler gri */
+.chip-open { background: #fcefdf; color: #9a5a12; }
+.chip-waiting { background: #fff4c7; color: #7a5a00; }
+.chip-done { background: #eceef2; color: #4b5263; }
+
+/* bilet yazışması */
+.thread { list-style: none; margin: 0; padding: 0; }
+.thread-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.thread-item:last-child { border-bottom: 0; }
+.thread-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
+.thread-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 0; list-style: none; }
 
 /* Günün Analizi: özet şeridi */
 .today {

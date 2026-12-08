@@ -24,6 +24,9 @@ app.use('/api/customers', require('./modules/customers/customers.routes'));
 app.use('/api/tickets', require('./modules/tickets/tickets.routes'));
 app.use('/api/interactions', require('./modules/interactions/interactions.routes'));
 app.use('/api/offers', require('./modules/offers/offers.routes'));
+const { ticketRouter: ticketMessages, attachmentRouter } = require('./modules/messages/messages.routes');
+app.use('/api/tickets', ticketMessages);
+app.use('/api/attachments', attachmentRouter);
 app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
 
 app.use(notFoundHandler);

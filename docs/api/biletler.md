@@ -113,8 +113,73 @@ Başarılı olursa 201 döner. Doğrulama hatasında 400 döner ve `details` ala
 - Durum `tamamlandi` olunca `closed_at` otomatik dolar. Yeniden açılınca silinir.
 - Her değişiklik "kimden neye" bilgisiyle `audit_logs` tablosuna yazılır.
 
-## Sırada (Issue #15)
+## Yazışma (Issue #15)
 
-- `GET /api/tickets/:id/messages`, `POST /api/tickets/:id/messages`
-- `POST /api/tickets/:id/attachments` (`middleware/upload.js` hazır)
-- Mesaj eklenince biletin `updated_at` değeri güncellensin; müşteriye soru sorulduysa durum `cevap_bekleniyor` yapılabilir.
+Kod: `server/src/modules/messages/`, testler: `server/tests/messages.test.js`. Bileti görebilen herkes (tüm roller) yanıt yazabilir ve dosya ekleyebilir. Bilet yolunda id yerine `TKT-000012` de kullanılabilir.
+
+### Mesajlar
+
+`GET /api/tickets/12/messages`: yazışmanın tamamı, eskiden yeniye. Sayfalama yok.
+
+```json
+{
+  "data": [
+    {
+      "id": 31,
+      "ticket_id": 12,
+      "user_id": 4,
+      "user_name": "Teknik Demo",
+      "user_role": "teknik",
+      "body": "Ekran görüntüsü ekte.",
+      "created_at": "2026-11-24T08:15:00.000Z",
+      "attachments": [
+        { "id": 7, "original_name": "ekran.png", "mime_type": "image/png", "size_bytes": 48211,
+          "uploaded_by_name": "Teknik Demo", "created_at": "2026-11-24T08:15:02.000Z" }
+      ]
+    }
+  ]
+}
+```
+
+`POST /api/tickets/12/messages` gövdesi `{ "body": "..." }` (en fazla 10.000 karakter). 201 ile yeni mesajı döner. Biletin `updated_at` değeri de güncellenir.
+
+Durum kendiliğinden değişmez. Müşteriye soru sorulduysa arayüz ayrıca `PATCH /api/tickets/12` ile `{ "status": "cevap_bekleniyor" }` göndersin (yalnızca teknik ve yönetim).
+
+### Ekler
+
+`POST /api/tickets/12/attachments` isteği `multipart/form-data` biçiminde gönderilir:
+
+| Alan | Açıklama |
+|---|---|
+| `files` | bir veya birden çok dosya (istek başına en fazla 5, her biri en fazla `MAX_UPLOAD_MB`, varsayılan 10 MB) |
+| `messageId` | isteğe bağlı; dosyalar bu mesajın altında görünür. Mesaj aynı bilete ait olmalı. |
+
+İzin verilen türler: PNG, JPEG, GIF, WEBP, PDF, TXT, CSV, DOCX, XLSX, ZIP. Başka türlerde, dosya seçilmediğinde ya da başka bilete ait bir `messageId` gönderildiğinde 400 döner ve yüklenen dosya diskten silinir.
+
+Ekli yanıt göndermek için önce mesajı, sonra dosyaları yollayın:
+
+```js
+const { data } = await api.post(`/tickets/${id}/messages`, { body });
+if (files.length) {
+  const form = new FormData();
+  form.append('messageId', data.data.id);
+  for (const f of files) form.append('files', f);
+  await api.post(`/tickets/${id}/attachments`, form);
+}
+```
+
+`GET /api/tickets/12/attachments`: bilete eklenmiş bütün dosyalar (mesaja bağlı olanlar dahil).
+
+### İndirme
+
+`GET /api/attachments/7/download`: dosyayı özgün adıyla indirir. Her indirme `audit_logs` tablosuna yazılır.
+
+Bu uç nokta da token ister. Bu yüzden `<a href>` ile doğrudan bağlantı vermek **çalışmaz**; dosyayı `api` ile çekin:
+
+```js
+const res = await api.get(`/attachments/${a.id}/download`, { responseType: 'blob' });
+const url = URL.createObjectURL(res.data);
+const link = Object.assign(document.createElement('a'), { href: url, download: a.original_name });
+link.click();
+URL.revokeObjectURL(url);
+```
