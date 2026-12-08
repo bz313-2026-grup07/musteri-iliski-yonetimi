@@ -10,9 +10,9 @@ async function resetDb() {
   await db.seed.run({ specific: '01_users.js' });
 }
 
-/** Role göre token: 'yonetim' | 'satis' | 'teknik' */
+/** Role göre token: 'yonetim' | 'satis' | 'satis2' | 'teknik' */
 async function tokenFor(role) {
-  const email = { yonetim: 'yonetim@pracrm.test', satis: 'satis1@pracrm.test', teknik: 'teknik@pracrm.test' }[role];
+  const email = { yonetim: 'yonetim@pracrm.test', satis: 'satis1@pracrm.test', satis2: 'satis2@pracrm.test', teknik: 'teknik@pracrm.test' }[role];
   const res = await request(app).post('/api/auth/login').send({ email, password: DEV_PASSWORD });
   if (res.status !== 200) throw new Error(`login başarısız: ${role} ${res.status}`);
   return res.body.token;

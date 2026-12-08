@@ -22,6 +22,7 @@ app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/users', require('./modules/users/users.routes'));
 app.use('/api/customers', require('./modules/customers/customers.routes'));
 app.use('/api/tickets', require('./modules/tickets/tickets.routes'));
+app.use('/api/interactions', require('./modules/interactions/interactions.routes'));
 const { ticketRouter: ticketMessages, attachmentRouter } = require('./modules/messages/messages.routes');
 app.use('/api/tickets', ticketMessages);
 app.use('/api/attachments', attachmentRouter);

@@ -12,6 +12,18 @@ export const ROLE_LABELS = {
 
 export const TIMEZONE = 'Europe/Istanbul';
 
+export const INTERACTION_CHANNELS = [
+  { value: 'telefon', label: 'Telefon' },
+  { value: 'eposta', label: 'E-posta' },
+  { value: 'toplanti', label: 'Toplantı' },
+  { value: 'diger', label: 'Diğer' },
+];
+
+export const CALL_DIRECTIONS = [
+  { value: 'gelen', label: 'Gelen' },
+  { value: 'giden', label: 'Giden' },
+];
+
 // Bilet değerleri sunucudaki server/src/constants.js ile aynı olmalı.
 export const TICKET_STATUSES = [
   { value: 'acik', label: 'Açık', chip: 'chip-open' },
