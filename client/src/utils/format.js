@@ -26,3 +26,13 @@ export function formatLongDate(isoDate) {
     day: 'numeric', month: 'long', weekday: 'long',
   });
 }
+
+export function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
+
+export const formatDateTime = (value) => new Date(value).toLocaleString('tr-TR', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: TIMEZONE,
+});
