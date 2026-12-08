@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/useAuth';
-import { ROLES, INTERACTION_CHANNELS } from '../constants';
+import { ROLES, INTERACTION_CHANNELS, OFFER_STATUSES } from '../constants';
 import CustomerForm from '../components/CustomerForm';
 import InteractionForm from '../components/InteractionForm';
+import OfferForm from '../components/OfferForm';
 import Panel from '../components/Panel';
 
 const TYPE_META = {
@@ -14,6 +15,14 @@ const TYPE_META = {
 };
 
 const CHANNEL_LABEL = Object.fromEntries(INTERACTION_CHANNELS.map((c) => [c.value, c.label]));
+const OFFER_STATUS_LABEL = Object.fromEntries(OFFER_STATUSES.map((s) => [s.value, s.label]));
+const DETAIL_PATH = { offer: '/teklifler', ticket: '/biletler' };
+
+function subtypeLabel(item) {
+  if (item.type === 'interaction') return CHANNEL_LABEL[item.subtype] ?? item.subtype;
+  if (item.type === 'offer') return OFFER_STATUS_LABEL[item.subtype] ?? item.subtype;
+  return item.subtype;
+}
 
 const fmt = (d) => new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -25,6 +34,7 @@ export default function CustomerDetail() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
   const [addingNote, setAddingNote] = useState(false);
+  const [addingOffer, setAddingOffer] = useState(false);
 
   useEffect(() => {
     Promise.all([api.get(`/customers/${id}`), api.get(`/customers/${id}/timeline`)])
@@ -32,8 +42,9 @@ export default function CustomerDetail() {
       .catch((err) => setError(errorMessage(err)));
   }, [id]);
 
-  async function onNoteSaved() {
+  async function reloadTimeline() {
     setAddingNote(false);
+    setAddingOffer(false);
     try {
       const res = await api.get(`/customers/${id}/timeline`);
       setTimeline(res.data.data);
@@ -88,14 +99,24 @@ export default function CustomerDetail() {
           <Panel
             title="İletişim geçmişi"
             icon="clock-history"
-            actions={hasRole(ROLES.SALES) && !addingNote && (
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => setAddingNote(true)}>
-                <i className="bi bi-plus-lg me-1" aria-hidden="true" />Görüşme notu ekle
-              </button>
+            actions={hasRole(ROLES.SALES) && !addingNote && !addingOffer && (
+              <>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => setAddingNote(true)}>
+                  <i className="bi bi-plus-lg me-1" aria-hidden="true" />Görüşme notu ekle
+                </button>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setAddingOffer(true)}>
+                  <i className="bi bi-file-earmark-plus me-1" aria-hidden="true" />Teklif oluştur
+                </button>
+              </>
             )}
           >
+          {addingOffer && (
+            <div className="border rounded p-3 mb-3">
+              <OfferForm customer={customer} onSaved={reloadTimeline} onCancel={() => setAddingOffer(false)} />
+            </div>
+          )}
           {addingNote && (
-            <InteractionForm customerId={customer.id} onSaved={onNoteSaved} onCancel={() => setAddingNote(false)} />
+            <InteractionForm customerId={customer.id} onSaved={reloadTimeline} onCancel={() => setAddingNote(false)} />
           )}
           {timeline.length === 0 && <p className="text-muted">Henüz kayıt yok.</p>}
           <ol className="list-group">
@@ -103,12 +124,16 @@ export default function CustomerDetail() {
               <li key={`${item.type}-${item.id}`} className="list-group-item">
                 <div className="d-flex gap-2 align-items-center">
                   <span className={`badge ${TYPE_META[item.type].cls}`}>{TYPE_META[item.type].label}</span>
-                  <strong className="me-auto">{item.title || item.subtype}</strong>
+                  <strong className="me-auto">
+                    {DETAIL_PATH[item.type]
+                      ? <Link to={`${DETAIL_PATH[item.type]}/${item.id}`}>{item.title || item.subtype}</Link>
+                      : item.title || item.subtype}
+                  </strong>
                   <small className="text-body-secondary">{fmt(item.at)}</small>
                 </div>
                 {item.body && <div className="small mt-1">{item.body}</div>}
                 <div className="small text-body-secondary">
-                  {item.type === 'interaction' ? CHANNEL_LABEL[item.subtype] ?? item.subtype : item.subtype}, {item.user_name}
+                  {subtypeLabel(item)}, {item.user_name}
                 </div>
               </li>
             ))}

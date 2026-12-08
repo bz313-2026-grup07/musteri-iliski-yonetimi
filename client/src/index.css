@@ -719,3 +719,11 @@ main:focus {
     transition: none;
   }
 }
+
+/* teklif durumları: teklif rengi camgöbeği, reddedilen soluk kırmızı */
+.chip-draft { background: #eceef2; color: #4b5263; }
+.chip-sent { background: #dff3f4; color: #0f6f75; }
+.chip-accepted { background: var(--tone-offers); color: #fff; }
+.chip-rejected { background: #fbe9e9; color: #a33a3a; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }

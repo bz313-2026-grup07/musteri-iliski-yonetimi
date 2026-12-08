@@ -1,0 +1,72 @@
+import { useEffect, useId, useState } from 'react';
+import api from '../api/client';
+
+const SEARCH_DELAY_MS = 300;
+
+// Aranarak müşteri seçen alan. 16.000 müşteri bir açılır listeye sığmayacağı için sunucuda aranır.
+export default function CustomerPicker({ value, onChange, label = 'Müşteri *', invalid }) {
+  const id = useId();
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    const text = q.trim();
+    if (value || text.length < 2) return undefined;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      setSearching(true);
+      api.get('/customers', { params: { q: text, pageSize: 8 } })
+        .then((res) => { if (!cancelled) setResults(res.data.data); })
+        .catch(() => { if (!cancelled) setResults([]); })
+        .finally(() => { if (!cancelled) setSearching(false); });
+    }, SEARCH_DELAY_MS);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [q, value]);
+
+  if (value) {
+    return (
+      <div>
+        <span className="form-label d-block" id={`${id}-label`}>{label}</span>
+        <div className="d-flex align-items-center gap-2 border rounded px-3 py-2" aria-labelledby={`${id}-label`}>
+          <span className="me-auto">
+            <strong>{value.name}</strong>
+            {value.company && <span className="small text-body-secondary ms-2">{value.company}</span>}
+          </span>
+          <button type="button" className="btn btn-sm btn-outline-secondary"
+            onClick={() => { onChange(null); setQ(''); setResults([]); }}>
+            Değiştir
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const text = q.trim();
+  return (
+    <div>
+      <label htmlFor={`${id}-q`} className="form-label">{label}</label>
+      <input id={`${id}-q`} type="search" className={`form-control${invalid ? ' is-invalid' : ''}`} autoComplete="off"
+        placeholder="Ad, firma veya telefonla arayın (en az 2 harf)" value={q} onChange={(e) => setQ(e.target.value)}
+        aria-describedby={`${id}-status`} />
+      <div id={`${id}-status`} className="form-text" aria-live="polite">
+        {searching && 'Aranıyor…'}
+        {!searching && text.length >= 2 && results.length === 0 && 'Eşleşen müşteri yok.'}
+        {!searching && results.length > 0 && `${results.length} sonuç; seçmek için tıklayın veya Tab ile gelip Enter'a basın.`}
+      </div>
+      {text.length >= 2 && results.length > 0 && (
+        <ul className="list-group mt-1">
+          {results.map((c) => (
+            <li key={c.id} className="list-group-item p-0">
+              <button type="button" className="btn btn-link text-start w-100 text-decoration-none px-3 py-2" onClick={() => onChange(c)}>
+                <span className="fw-medium text-body">{c.name}</span>
+                {c.company && <span className="small text-body-secondary ms-2">{c.company}</span>}
+                {c.city && <span className="small text-body-secondary ms-2">· {c.city}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
