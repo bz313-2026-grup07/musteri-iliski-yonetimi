@@ -9,6 +9,7 @@ import CustomerDetail from './pages/CustomerDetail';
 import Offers from './pages/Offers';
 import OfferDetail from './pages/OfferDetail';
 import TicketDetail from './pages/TicketDetail';
+import DataImport from './pages/DataImport';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
 
@@ -45,7 +46,7 @@ export default function App() {
               <Route path="faturalar" element={<Placeholder />} />
 
               <Route element={<ProtectedRoute roles={[ROLES.SUPPORT]} />}>
-                <Route path="aktarim" element={<Placeholder note="KT3 kapsamında geliştiriliyor." />} />
+                <Route path="aktarim" element={<DataImport />} />
               </Route>
               <Route element={<ProtectedRoute roles={[ROLES.ADMIN]} />}>
                 <Route path="kullanicilar" element={<Placeholder note="KT2 kapsamında geliştiriliyor." />} />

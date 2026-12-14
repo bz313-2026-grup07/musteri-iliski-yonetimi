@@ -1,0 +1,51 @@
+const path = require('path');
+const express = require('express');
+const { ROLES } = require('../../constants');
+const { requireAuth, requireRole } = require('../../middleware/auth');
+const { csvUpload } = require('../../middleware/upload');
+const { validate } = require('../../utils/validate');
+const { getPagination } = require('../../utils/query');
+const { audit } = require('../../utils/audit');
+const { badRequest, notFound } = require('../../utils/httpError');
+const { listJobsSchema } = require('./imports.schemas');
+const imports = require('./imports.service');
+
+const router = express.Router();
+// Veri aktarımı teknik ekibin işi; yönetim requireRole içinde her zaman geçer.
+router.use(requireAuth, requireRole(ROLES.SUPPORT));
+
+function parseId(req) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw notFound('Aktarım bulunamadı');
+  return id;
+}
+
+router.get('/', async (req, res) => {
+  const filters = validate(listJobsSchema, req.query);
+  res.json(await imports.listJobs(filters, getPagination(req.query)));
+});
+
+router.get('/:id', async (req, res) => {
+  res.json({ data: await imports.getJob(parseId(req)) });
+});
+
+router.get('/:id/errors', async (req, res) => {
+  res.json(await imports.listErrors(parseId(req), getPagination(req.query)));
+});
+
+router.post('/calls', csvUpload.single('file'), async (req, res) => {
+  if (!req.file) throw badRequest('CSV dosyası seçin (form alanı: file)');
+  // Multer dosya adını latin1 olarak okur; Türkçe karakterli adlar için UTF-8'e çevriliyor.
+  const fileName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+  if (!['.csv', '.txt'].includes(path.extname(fileName).toLowerCase())) {
+    throw badRequest('Yalnızca .csv veya .txt uzantılı dosya yüklenebilir');
+  }
+
+  const job = await imports.importCalls(req.file.buffer, fileName, req.user.id);
+  await audit(req.user.id, 'import', 'import_jobs', job.id, {
+    type: job.type, total: job.total_rows, success: job.success_rows, failed: job.failed_rows,
+  });
+  res.status(201).json({ data: job });
+});
+
+module.exports = router;

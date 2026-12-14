@@ -4,18 +4,19 @@ const { ROLES } = require('../../constants');
 const { notFound, badRequest } = require('../../utils/httpError');
 
 const BCRYPT_ROUNDS = 10;
-const PUBLIC_COLUMNS = ['id', 'full_name', 'email', 'role', 'is_active', 'created_at'];
+const PUBLIC_COLUMNS = ['id', 'full_name', 'email', 'role', 'extension', 'is_active', 'created_at'];
 
 function listUsers() {
   return db('users').select(PUBLIC_COLUMNS).orderBy('full_name');
 }
 
-async function createUser({ fullName, email, password, role }) {
+async function createUser({ fullName, email, password, role, extension }) {
   const [user] = await db('users')
     .insert({
       full_name: fullName,
       email,
       role,
+      extension: extension ?? null,
       password_hash: await bcrypt.hash(password, BCRYPT_ROUNDS),
     })
     .returning(PUBLIC_COLUMNS);
@@ -38,6 +39,7 @@ async function updateUser(id, input, currentUserId) {
   const changes = { updated_at: db.fn.now() };
   if (input.fullName) changes.full_name = input.fullName;
   if (input.role) changes.role = input.role;
+  if (input.extension !== undefined) changes.extension = input.extension;
   if (input.isActive !== undefined) changes.is_active = input.isActive;
   if (input.password) changes.password_hash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
 
