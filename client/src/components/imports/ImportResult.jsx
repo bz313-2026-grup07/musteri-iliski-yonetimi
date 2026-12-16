@@ -13,6 +13,12 @@ function Stat({ label, value, tone }) {
   );
 }
 
+// Dosyadan gelen satır [sütun, değer] çiftleri, API'den gelen kayıt ise nesne olarak saklanır.
+function formatRaw(raw) {
+  const pairs = Array.isArray(raw) ? raw : Object.entries(raw ?? {});
+  return pairs.map(([k, v]) => `${k}: ${v ?? ''}`).join(' · ');
+}
+
 /** Bir aktarımın sayıları, eşleşme uyarıları ve hatalı satır listesi. */
 export default function ImportResult({ job }) {
   const [page, setPage] = useState(1);
@@ -32,7 +38,7 @@ export default function ImportResult({ job }) {
   if (job.status === 'failed') {
     return (
       <div className="alert alert-danger mb-0" role="alert">
-        Aktarım beklenmeyen bir hata nedeniyle yarıda kaldı; hiçbir çağrı eklenmedi. Dosyayı tekrar yükleyebilirsiniz.
+        Aktarım beklenmeyen bir hata nedeniyle yarıda kaldı; hiçbir kayıt değiştirilmedi. Dosyayı tekrar yükleyebilirsiniz.
       </div>
     );
   }
@@ -41,10 +47,29 @@ export default function ImportResult({ job }) {
     <>
       <div className="import-stats" role="group" aria-label="Aktarım sonucu">
         <Stat label="Satır" value={job.total_rows} />
-        <Stat label="Yeni eklenen" value={job.success_rows} tone="success" />
-        <Stat label="Zaten kayıtlı" value={summary.duplicates ?? 0} />
-        <Stat label="Hatalı" value={job.failed_rows} tone={job.failed_rows ? 'danger' : undefined} />
+        {job.type === 'customers' ? (
+          <>
+            <Stat label="Yeni eklenen" value={summary.inserted ?? 0} tone="success" />
+            <Stat label="Güncellenen" value={summary.updated ?? 0} tone="primary" />
+            <Stat label="Değişmeyen" value={summary.unchanged ?? 0} />
+          </>
+        ) : (
+          <>
+            <Stat label="Yeni eklenen" value={job.success_rows} tone="success" />
+            <Stat label="Zaten kayıtlı" value={summary.duplicates ?? 0} />
+          </>
+        )}
+        <Stat label={job.type === 'customers' ? 'Reddedilen' : 'Hatalı'} value={job.failed_rows} tone={job.failed_rows ? 'danger' : undefined} />
       </div>
+
+      {summary.unmatchedOwners > 0 && (
+        <div className="alert alert-warning small mt-3 mb-0">
+          <strong>{summary.unmatchedOwners.toLocaleString('tr-TR')} müşterinin</strong> temsilcisi hiçbir kullanıcıyla
+          eşleşmedi
+          {summary.unknownOwners?.length > 0 && <>: {summary.unknownOwners.join(', ')}</>}.
+          Yeni müşteriler temsilcisiz eklendi, mevcut müşterilerin temsilcisi değiştirilmedi.
+        </div>
+      )}
 
       {summary.unmatchedAgents > 0 && (
         <div className="alert alert-warning small mt-3 mb-0">
@@ -63,7 +88,7 @@ export default function ImportResult({ job }) {
 
       {job.failed_rows > 0 && (
         <div className="mt-3">
-          <h3 className="h6">Hatalı satırlar</h3>
+          <h3 className="h6">{job.type === 'customers' ? 'Reddedilen satırlar' : 'Hatalı satırlar'}</h3>
           {loadError && <div className="alert alert-danger" role="alert">{loadError}</div>}
           <div className="table-responsive">
             <table className="table table-sm align-middle mb-2">
@@ -81,7 +106,7 @@ export default function ImportResult({ job }) {
                     <td className="num">{e.row_number}</td>
                     <td>{e.reason}</td>
                     <td className="small text-body-secondary">
-                      {(e.raw ?? []).map(([k, v]) => `${k}: ${v ?? ''}`).join(' · ')}
+                      {formatRaw(e.raw)}
                     </td>
                   </tr>
                 ))}

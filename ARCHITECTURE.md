@@ -100,11 +100,12 @@ Kurallar:
 | GET, POST | `/api/tickets/:id/messages` | giriş yapmış |
 | GET, POST | `/api/tickets/:id/attachments` (POST: multipart, alan `files`) | giriş yapmış |
 | GET | `/api/attachments/:id/download` | giriş yapmış |
-| POST | `/api/imports/calls` (multipart, alan `file`) | teknik |
-| GET | `/api/imports?type=calls`, `/api/imports/:id`, `/api/imports/:id/errors` | teknik |
+| POST | `/api/imports/calls`, `/api/imports/customers` (multipart, alan `file`) | teknik |
+| POST | `/api/integrations/customers` | `x-api-key` (INTEGRATION_API_KEY) |
+| GET | `/api/imports?type=calls\|customers`, `/api/imports/:id`, `/api/imports/:id/errors` | teknik |
 | GET | `/api/dashboard/daily?date=YYYY-MM-DD` | giriş yapmış |
 | GET | `/api/health` | herkese açık |
 
-Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`, `docs/api/cagri-aktarimi.md`
+Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`, `docs/api/cagri-aktarimi.md`, `docs/api/musteri-aktarimi.md`
 
-Sıradaki modüller: müşteri aktarımı (`imports`, #22), `integrations` (API anahtarıyla sürekli aktarım).
+Sıradaki modüller: bilet listesi sayfası (#16), kullanıcı yönetimi sayfası (#18).
