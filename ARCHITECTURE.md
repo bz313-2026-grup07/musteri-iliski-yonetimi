@@ -79,7 +79,8 @@ Kurallar:
 |---|---|---|
 | POST | `/api/auth/login` | herkese açık |
 | GET | `/api/auth/me` | giriş yapmış |
-| GET | `/api/users` | giriş yapmış |
+| GET | `/api/users` | yonetim |
+| GET | `/api/users/assignable?ticketId=` | teknik |
 | POST, PATCH | `/api/users[/:id]` | yonetim |
 | GET | `/api/customers?q=&page=&pageSize=&sort=&order=` | giriş yapmış |
 | GET | `/api/customers/:id` ve `/api/customers/:id/timeline` | giriş yapmış |
@@ -92,7 +93,7 @@ Kurallar:
 | GET | `/api/interactions?customerId=&userId=me&channel=&from=&to=&followUp=pending\|overdue` | giriş yapmış |
 | GET | `/api/interactions/:id` | giriş yapmış |
 | POST | `/api/interactions` | satis |
-| PATCH, DELETE | `/api/interactions/:id` | satis (yalnızca kendi notu; yönetim hepsini) |
+| PATCH, DELETE | `/api/interactions/:id` (`followUpDone: true` takibi kapatır) | satis (yalnızca kendi notu; yönetim hepsini) |
 | GET | `/api/offers?q=&status=&customerId=&userId=me&from=&to=` | giriş yapmış |
 | GET | `/api/offers/:id` | giriş yapmış |
 | POST | `/api/offers` | satis |
@@ -104,8 +105,9 @@ Kurallar:
 | POST | `/api/integrations/customers` | `x-api-key` (INTEGRATION_API_KEY) |
 | GET | `/api/imports?type=calls\|customers`, `/api/imports/:id`, `/api/imports/:id/errors` | teknik |
 | GET | `/api/dashboard/daily?date=YYYY-MM-DD` | giriş yapmış |
+| GET | `/api/notifications`, `/api/notifications/count` | giriş yapmış (yalnızca kendi kayıtları) |
 | GET | `/api/health` | herkese açık |
 
-Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`, `docs/api/cagri-aktarimi.md`, `docs/api/musteri-aktarimi.md`
+Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`, `docs/api/cagri-aktarimi.md`, `docs/api/musteri-aktarimi.md`, `docs/api/bildirimler.md`
 
 Sıradaki modüller: bilet listesi sayfası (#16), kullanıcı yönetimi sayfası (#18).
