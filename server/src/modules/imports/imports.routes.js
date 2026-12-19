@@ -9,6 +9,8 @@ const { audit } = require('../../utils/audit');
 const { badRequest, notFound } = require('../../utils/httpError');
 const { listJobsSchema } = require('./imports.schemas');
 const imports = require('./imports.service');
+const { importCalls } = require('./callImport');
+const { importCustomers } = require('./customerImport');
 
 const router = express.Router();
 // Veri aktarımı teknik ekibin işi; yönetim requireRole içinde her zaman geçer.
@@ -33,19 +35,31 @@ router.get('/:id/errors', async (req, res) => {
   res.json(await imports.listErrors(parseId(req), getPagination(req.query)));
 });
 
-router.post('/calls', csvUpload.single('file'), async (req, res) => {
+// Multer dosya adını latin1 olarak okur; Türkçe karakterli adlar için UTF-8'e çevriliyor.
+function uploadedCsv(req) {
   if (!req.file) throw badRequest('CSV dosyası seçin (form alanı: file)');
-  // Multer dosya adını latin1 olarak okur; Türkçe karakterli adlar için UTF-8'e çevriliyor.
   const fileName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
   if (!['.csv', '.txt'].includes(path.extname(fileName).toLowerCase())) {
     throw badRequest('Yalnızca .csv veya .txt uzantılı dosya yüklenebilir');
   }
+  return { buffer: req.file.buffer, fileName };
+}
 
-  const job = await imports.importCalls(req.file.buffer, fileName, req.user.id);
+async function respondWithJob(req, res, job) {
   await audit(req.user.id, 'import', 'import_jobs', job.id, {
     type: job.type, total: job.total_rows, success: job.success_rows, failed: job.failed_rows,
   });
   res.status(201).json({ data: job });
+}
+
+router.post('/calls', csvUpload.single('file'), async (req, res) => {
+  const { buffer, fileName } = uploadedCsv(req);
+  await respondWithJob(req, res, await importCalls(buffer, fileName, req.user.id));
+});
+
+router.post('/customers', csvUpload.single('file'), async (req, res) => {
+  const { buffer, fileName } = uploadedCsv(req);
+  await respondWithJob(req, res, await importCustomers(buffer, fileName, req.user.id));
 });
 
 module.exports = router;

@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const db = require('../db');
@@ -40,9 +41,16 @@ function requireRole(...allowedRoles) {
   };
 }
 
+// Karşılaştırma sabit sürede yapılır; yanıt süresinden anahtarın kaç karakterinin doğru olduğu anlaşılamaz.
+function sameSecret(given, expected) {
+  const a = crypto.createHash('sha256').update(String(given)).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 function requireApiKey(req, _res, next) {
   const key = req.headers['x-api-key'];
-  if (!config.integrationApiKey || key !== config.integrationApiKey) {
+  if (!config.integrationApiKey || !key || !sameSecret(key, config.integrationApiKey)) {
     throw unauthorized('Geçersiz API anahtarı');
   }
   next();

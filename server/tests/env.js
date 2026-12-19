@@ -5,4 +5,5 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 // Testlerde yüklenen dosyalar repodaki uploads/ klasörüne düşmesin.
 process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(os.tmpdir(), 'pracrm-test-uploads');
+process.env.INTEGRATION_API_KEY = 'test-entegrasyon-anahtari';
 require('dotenv').config({ quiet: true });
