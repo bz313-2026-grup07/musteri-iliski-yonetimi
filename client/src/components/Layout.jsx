@@ -1,8 +1,31 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import api from '../api/client';
 import { useAuth } from '../auth/useAuth';
 import { APP_NAME, COMPANY_NAME, MENU } from '../config';
 import { ROLE_LABELS } from '../constants';
+import { NOTIFICATIONS_CHANGED } from '../notifications';
+
+// Zildeki sayı her sayfa geçişinde ve bir bildirim kapatıldığında yenilenir.
+function useNotificationCount() {
+  const { pathname } = useLocation();
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => api.get('/notifications/count')
+      .then((res) => { if (!cancelled) setCount(res.data.data.total); })
+      .catch(() => {});
+    load();
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(NOTIFICATIONS_CHANGED, load);
+    };
+  }, [pathname]);
+
+  return count;
+}
 
 export default function Layout() {
   const { user, logout, hasRole } = useAuth();
@@ -10,6 +33,7 @@ export default function Layout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const notificationCount = useNotificationCount();
 
   const groups = MENU
     .map((g) => ({ ...g, items: g.items.filter((i) => !i.roles || hasRole(...i.roles)) }))
@@ -83,7 +107,12 @@ export default function Layout() {
           <div className="topbar-end">
             <NavLink to="/bildirimler" className="icon-btn" title="Bildirimler">
               <i className="bi bi-bell" aria-hidden="true" />
-              <span className="visually-hidden">Bildirimler</span>
+              <span className="visually-hidden">
+                Bildirimler{notificationCount > 0 ? `, ${notificationCount} bekleyen` : ''}
+              </span>
+              {notificationCount > 0 && (
+                <span className="bell-badge" aria-hidden="true">{notificationCount > 99 ? '99+' : notificationCount}</span>
+              )}
             </NavLink>
 
             <div className="dropdown">

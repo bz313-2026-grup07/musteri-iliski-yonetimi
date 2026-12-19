@@ -21,7 +21,7 @@ function interactionQuery() {
       'i.id', 'i.customer_id', 'c.name as customer_name', 'c.company as customer_company',
       'i.user_id', 'u.full_name as user_name',
       'i.occurred_at', 'i.channel', 'i.direction', 'i.duration_sec',
-      'i.note', 'i.outcome', 'i.follow_up_at', 'i.created_at', 'i.updated_at',
+      'i.note', 'i.outcome', 'i.follow_up_at', 'i.follow_up_done_at', 'i.created_at', 'i.updated_at',
     );
 }
 
@@ -29,6 +29,13 @@ function toRow(input) {
   const row = {};
   for (const [field, column] of Object.entries(COLUMN_OF)) {
     if (input[field] !== undefined) row[column] = input[field];
+  }
+  // Takip tamamlandı olarak işaretlenir ya da geri alınır. Takip tarihi yeniden
+  // planlanırsa (followUpDone gönderilmeden) hatırlatma tekrar bekleyen duruma döner.
+  if (input.followUpDone !== undefined) {
+    row.follow_up_done_at = input.followUpDone ? db.fn.now() : null;
+  } else if (input.followUpAt !== undefined) {
+    row.follow_up_done_at = null;
   }
   return row;
 }
@@ -46,6 +53,8 @@ function applyFilters(query, filters, currentUserId) {
     query.whereRaw(`i.occurred_at < ((?::date) + 1)::timestamp AT TIME ZONE '${TIMEZONE}'`, [filters.to]);
   }
 
+  // Tamamlanan takipler hiçbir takip listesinde görünmez.
+  if (filters.followUp) query.whereNull('i.follow_up_done_at');
   if (filters.followUp === 'pending') query.where('i.follow_up_at', '>=', db.fn.now());
   if (filters.followUp === 'overdue') query.where('i.follow_up_at', '<', db.fn.now());
 }
@@ -102,6 +111,11 @@ async function updateInteraction(id, input, user) {
     input.occurredAt ?? current.occurred_at,
     input.followUpAt === undefined ? current.follow_up_at : input.followUpAt,
   );
+
+  const followUpAt = input.followUpAt === undefined ? current.follow_up_at : input.followUpAt;
+  if (input.followUpDone && !followUpAt) {
+    throw badRequest('Bu görüşme notunda takip tarihi yok');
+  }
 
   await db('interactions').where({ id }).update({ ...toRow(input), updated_at: db.fn.now() });
   return getInteraction(id);

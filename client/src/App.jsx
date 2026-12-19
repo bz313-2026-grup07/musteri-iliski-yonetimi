@@ -11,6 +11,7 @@ import OfferDetail from './pages/OfferDetail';
 import TicketDetail from './pages/TicketDetail';
 import DataImport from './pages/DataImport';
 import Users from './pages/Users';
+import Notifications from './pages/Notifications';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
 import Tickets from './pages/Tickets';
@@ -39,12 +40,7 @@ export default function App() {
               <Route path="teklifler/:id" element={<OfferDetail />} />
               <Route path="biletler/:id" element={<TicketDetail />} />
 
-              <Route path="bildirimler" element={<Placeholder />} />
-              <Route path="myd" element={<Placeholder />} />
-              <Route path="anketler" element={<Placeholder />} />
-              <Route path="sirket-ici-ticket" element={<Placeholder />} />
-              <Route path="hosting" element={<Placeholder />} />
-              <Route path="faturalar" element={<Placeholder />} />
+              <Route path="bildirimler" element={<Notifications />} />
 
               <Route element={<ProtectedRoute roles={[ROLES.SUPPORT]} />}>
                 <Route path="aktarim" element={<DataImport />} />

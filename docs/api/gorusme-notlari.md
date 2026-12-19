@@ -22,6 +22,7 @@ Kod: `server/src/modules/interactions/`, testler: `server/tests/interactions.tes
 | `durationSec` | hayır | süre (saniye), en fazla 12 saat |
 | `outcome` | hayır | görüşme sonucu, ör. "Teklif istendi" |
 | `followUpAt` | hayır | takip hatırlatması. Görüşme zamanından önce olamaz. `null` gönderilirse takip kapanır. |
+| `followUpDone` | hayır (yalnızca güncellemede) | `true` takip hatırlatmasını tamamlandı olarak işaretler, `false` geri alır. `followUpAt` değiştirilirse hatırlatma kendiliğinden yeniden açılır. Ayrıntı: `docs/api/bildirimler.md` |
 
 ## Uç noktalar
 

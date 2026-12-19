@@ -45,6 +45,20 @@ exports.seed = async function seed(knex) {
     WHERE c.id <= ? AND k <= 1 + (c.id % 3)
   `, [Math.ceil(nCustomers / 4)]);
 
+  // Bildirimler sayfası için takip hatırlatmaları: her temsilcinin "Tekrar aranacak" sonucuyla
+  // biten ilk 12 görüşmesine bugünden 3 gün önce ile 4 gün sonrası arasında takip tarihi verilir.
+  // Böylece her temsilcide gecikmiş, bugün ve yaklaşan takip olur; ikisi tamamlanmış görünür.
+  await knex.raw(`
+    UPDATE interactions i
+       SET follow_up_at = date_trunc('day', now() AT TIME ZONE 'Europe/Istanbul') AT TIME ZONE 'Europe/Istanbul'
+                          + ((s.rn % 8) - 3 || ' days')::interval + ((9 + s.rn % 8) || ' hours')::interval,
+           follow_up_done_at = CASE WHEN s.rn % 6 = 0 THEN now() END
+      FROM (SELECT id, row_number() OVER (PARTITION BY user_id ORDER BY id) AS rn
+              FROM interactions
+             WHERE outcome = 'Tekrar aranacak' AND occurred_at < now() - interval '4 days') s
+     WHERE i.id = s.id AND s.rn <= 12
+  `);
+
   // Teklifler
   await knex.raw(`
     INSERT INTO offers (customer_id, user_id, title, scope, amount, offer_date, status)

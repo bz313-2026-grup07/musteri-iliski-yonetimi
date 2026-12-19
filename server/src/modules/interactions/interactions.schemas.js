@@ -33,7 +33,11 @@ const createInteractionSchema = z.object({
   channel: fields.channel.default(INTERACTION_CHANNEL.PHONE),
 }).refine(followUpAfterOccurred, followUpRule);
 
-const updateInteractionSchema = z.object(fields).partial()
+const updateInteractionSchema = z.object({
+  ...fields,
+  // Yalnızca güncellemede: takip hatırlatmasını kapatır (true) veya yeniden açar (false).
+  followUpDone: z.boolean({ error: 'followUpDone true veya false olmalı' }),
+}).partial()
   .refine((input) => Object.keys(input).length > 0, 'Değiştirilecek en az bir alan gönderin')
   .refine(followUpAfterOccurred, followUpRule);
 
