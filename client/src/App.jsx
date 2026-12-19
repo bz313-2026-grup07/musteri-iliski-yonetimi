@@ -10,6 +10,7 @@ import Offers from './pages/Offers';
 import OfferDetail from './pages/OfferDetail';
 import TicketDetail from './pages/TicketDetail';
 import DataImport from './pages/DataImport';
+import Users from './pages/Users';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
 import Tickets from './pages/Tickets';
@@ -49,7 +50,7 @@ export default function App() {
                 <Route path="aktarim" element={<DataImport />} />
               </Route>
               <Route element={<ProtectedRoute roles={[ROLES.ADMIN]} />}>
-                <Route path="kullanicilar" element={<Placeholder note="KT2 kapsamında geliştiriliyor." />} />
+                <Route path="kullanicilar" element={<Users />} />
               </Route>
 
               <Route path="*" element={<Placeholder />} />
