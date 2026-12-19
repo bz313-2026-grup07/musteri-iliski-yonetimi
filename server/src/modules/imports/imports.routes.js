@@ -11,6 +11,7 @@ const { listJobsSchema } = require('./imports.schemas');
 const imports = require('./imports.service');
 const { importCalls } = require('./callImport');
 const { importCustomers } = require('./customerImport');
+const { importInvoices } = require('./invoiceImport');
 
 const router = express.Router();
 // Veri aktarımı teknik ekibin işi; yönetim requireRole içinde her zaman geçer.
@@ -24,15 +25,15 @@ function parseId(req) {
 
 router.get('/', async (req, res) => {
   const filters = validate(listJobsSchema, req.query);
-  res.json(await imports.listJobs(filters, getPagination(req.query)));
+  res.json(await imports.listJobs(filters, getPagination(req.query), req.user));
 });
 
 router.get('/:id', async (req, res) => {
-  res.json({ data: await imports.getJob(parseId(req)) });
+  res.json({ data: await imports.getJob(parseId(req), req.user) });
 });
 
 router.get('/:id/errors', async (req, res) => {
-  res.json(await imports.listErrors(parseId(req), getPagination(req.query)));
+  res.json(await imports.listErrors(parseId(req), getPagination(req.query), req.user));
 });
 
 // Multer dosya adını latin1 olarak okur; Türkçe karakterli adlar için UTF-8'e çevriliyor.
@@ -60,6 +61,12 @@ router.post('/calls', csvUpload.single('file'), async (req, res) => {
 router.post('/customers', csvUpload.single('file'), async (req, res) => {
   const { buffer, fileName } = uploadedCsv(req);
   await respondWithJob(req, res, await importCustomers(buffer, fileName, req.user.id));
+});
+
+// Fatura listesi muhasebe verisidir; yalnızca yönetim aktarabilir.
+router.post('/invoices', requireRole(), csvUpload.single('file'), async (req, res) => {
+  const { buffer, fileName } = uploadedCsv(req);
+  await respondWithJob(req, res, await importInvoices(buffer, fileName, req.user.id));
 });
 
 module.exports = router;

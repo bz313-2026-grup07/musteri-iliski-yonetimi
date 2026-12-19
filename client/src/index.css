@@ -736,7 +736,7 @@ main:focus {
 
 /* Tablo kenarlığı kapsayıcıdan 1px taşıyor; Windows'ta gereksiz dikey kaydırma çubuğu çıkmasın.
    Yatay kaydırma (dar ekranda geniş tablo) etkilenmez. */
-.table-responsive { overflow-y: hidden; }
+.table-responsive { overflow-y: hidden; position: relative; } /* gizli başlık metinleri kaydırma alanının dışına taşmasın */
 
 /* Bildirimler: zildeki sayı ve bildirim listeleri */
 .bell-badge {

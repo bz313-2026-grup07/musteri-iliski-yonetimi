@@ -74,7 +74,7 @@ export default function Layout() {
               <ul>
                 {g.items.map((item) => (
                   <li key={item.to}>
-                    <NavLink to={item.to} end={item.end} className="menu-link" title={item.label}>
+                    <NavLink to={item.to} end={item.end} className="menu-link" title={item.title ?? item.label}>
                       <i className={`bi bi-${item.icon} tone-${item.tone}`} aria-hidden="true" />
                       <span className="menu-label">{item.label}</span>
                       {item.soon && <span className="menu-soon">yakında</span>}

@@ -47,7 +47,7 @@ export default function ImportResult({ job }) {
     <>
       <div className="import-stats" role="group" aria-label="Aktarım sonucu">
         <Stat label="Satır" value={job.total_rows} />
-        {job.type === 'customers' ? (
+        {job.type !== 'calls' ? (
           <>
             <Stat label="Yeni eklenen" value={summary.inserted ?? 0} tone="success" />
             <Stat label="Güncellenen" value={summary.updated ?? 0} tone="primary" />
@@ -59,7 +59,7 @@ export default function ImportResult({ job }) {
             <Stat label="Zaten kayıtlı" value={summary.duplicates ?? 0} />
           </>
         )}
-        <Stat label={job.type === 'customers' ? 'Reddedilen' : 'Hatalı'} value={job.failed_rows} tone={job.failed_rows ? 'danger' : undefined} />
+        <Stat label={job.type !== 'calls' ? 'Reddedilen' : 'Hatalı'} value={job.failed_rows} tone={job.failed_rows ? 'danger' : undefined} />
       </div>
 
       {summary.unmatchedOwners > 0 && (
@@ -68,6 +68,13 @@ export default function ImportResult({ job }) {
           eşleşmedi
           {summary.unknownOwners?.length > 0 && <>: {summary.unknownOwners.join(', ')}</>}.
           Yeni müşteriler temsilcisiz eklendi, mevcut müşterilerin temsilcisi değiştirilmedi.
+        </div>
+      )}
+
+      {summary.unknownCustomers?.length > 0 && (
+        <div className="alert alert-warning small mt-3 mb-0">
+          Şu müşteri numaraları kayıtlı bir müşteriyle eşleşmedi: {summary.unknownCustomers.join(', ')}.
+          Bu faturalar aktarılmadı; önce müşteri listesini aktarıp dosyayı tekrar yükleyin.
         </div>
       )}
 
@@ -88,7 +95,7 @@ export default function ImportResult({ job }) {
 
       {job.failed_rows > 0 && (
         <div className="mt-3">
-          <h3 className="h6">{job.type === 'customers' ? 'Reddedilen satırlar' : 'Hatalı satırlar'}</h3>
+          <h3 className="h6">{job.type !== 'calls' ? 'Reddedilen satırlar' : 'Hatalı satırlar'}</h3>
           {loadError && <div className="alert alert-danger" role="alert">{loadError}</div>}
           <div className="table-responsive">
             <table className="table table-sm align-middle mb-2">
