@@ -57,17 +57,14 @@ export default function Tickets() {
 
   // Arama alanını gecikmeli uygula
   useEffect(() => {
+    // Arama değişince ilk sayfaya dönülür.
     const timer = setTimeout(() => {
       setDebouncedQ(q.trim());
+      setPage(1);
     }, SEARCH_DELAY_MS);
 
     return () => clearTimeout(timer);
   }, [q]);
-
-  // Filtre değişince ilk sayfaya dön
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedQ, status, category]);
 
   // Bilet listesini getir
   useEffect(() => {
@@ -129,12 +126,9 @@ export default function Tickets() {
     const errors = {};
 
     details.forEach((detail) => {
-      const path = Array.isArray(detail.path)
-        ? detail.path[0]
-        : detail.path;
-
-      if (path) {
-        errors[path] = detail.message;
+      // Sunucu hatanın ait olduğu alanı `field` adıyla gönderir (ör. "subject").
+      if (detail.field) {
+        errors[detail.field] = detail.message;
       }
     });
 
@@ -359,7 +353,10 @@ export default function Tickets() {
               id="ticket-status"
               className="form-select"
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">Tüm durumlar</option>
 
@@ -380,7 +377,10 @@ export default function Tickets() {
               id="ticket-category-filter"
               className="form-select"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">Tüm kategoriler</option>
 
