@@ -9,9 +9,18 @@ const users = require('./users.service');
 const router = express.Router();
 router.use(requireAuth);
 
-// Atama listelerinde kullanıldığı için okuma herkese açık.
-router.get('/', async (_req, res) => {
+// Kullanıcı yönetimi listesi yalnızca yöneticilere açıktır.
+router.get('/', requireRole(ROLES.ADMIN), async (_req, res) => {
   res.json({ data: await users.listUsers() });
+});
+
+// Bilet ataması için sınırlı çalışan listesi.
+router.get('/assignable', requireRole(ROLES.SUPPORT), async (req, res) => {
+  const ticketId = Number(req.query.ticketId);
+  if (!Number.isInteger(ticketId) || ticketId <= 0) {
+    return res.status(400).json({ error: 'Geçerli bir ticketId belirtilmelidir' });
+  }
+  res.json({ data: await users.listAssignableUsers(ticketId) });
 });
 
 router.post('/', requireRole(ROLES.ADMIN), async (req, res) => {
