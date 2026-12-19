@@ -12,6 +12,7 @@ import TicketDetail from './pages/TicketDetail';
 import DataImport from './pages/DataImport';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
+import Tickets from './pages/Tickets';
 
 // Üst bardaki arama aynı sayfadayken de yeni sorguyla açılsın diye key olarak query string kullanılıyor.
 function CustomersRoute() {
@@ -32,8 +33,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="musteriler" element={<CustomersRoute />} />
               <Route path="musteriler/:id" element={<CustomerDetail />} />
-
-              <Route path="biletler" element={<Placeholder note="KT2 kapsamında geliştiriliyor." />} />
+              <Route path="biletler" element={<Tickets />} />
               <Route path="teklifler" element={<Offers />} />
               <Route path="teklifler/:id" element={<OfferDetail />} />
               <Route path="biletler/:id" element={<TicketDetail />} />
