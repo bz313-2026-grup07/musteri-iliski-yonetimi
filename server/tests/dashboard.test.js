@@ -20,10 +20,25 @@ beforeAll(async () => {
     { call_at: '2026-11-19T23:50:00+03:00', direction: 'gelen', duration_sec: 45, agent_id: 2, customer_id: c2.id },
   ]);
   await db('tickets').insert([
-    { customer_id: c1.id, subject: 'A', status: 'acik' },
-    { customer_id: c1.id, subject: 'B', status: 'cevap_bekleniyor' },
-    { customer_id: c2.id, subject: 'C', status: 'tamamlandi' },
-  ]);
+  {
+    customer_id: c1.id,
+    subject: 'A',
+    status: 'acik',
+    created_at: '2026-11-20T10:00:00+03:00',
+  },
+  {
+    customer_id: c1.id,
+    subject: 'B',
+    status: 'cevap_bekleniyor',
+    created_at: '2026-11-20T11:00:00+03:00',
+  },
+  {
+    customer_id: c2.id,
+    subject: 'C',
+    status: 'tamamlandi',
+    created_at: '2026-11-19T23:50:00+03:00',
+  },
+]);
   await db('offers').insert([
     { customer_id: c1.id, title: 'T1', amount: 10, status: 'sunuldu' },
     { customer_id: c2.id, title: 'T2', amount: 10, status: 'hazirlandi' },
@@ -42,11 +57,33 @@ describe('Günün Analizi', () => {
     expect((await get('?date=20-11-2026')).status).toBe(400);
   });
 
+  test('geçersiz takvim tarihi 400', async () => {
+  expect((await get('?date=2026-99-99')).status).toBe(400);
+});
+
   test('gün toplamları İstanbul saatine göre doğru', async () => {
     const { body: { data } } = await get('?date=2026-11-20');
     expect(data.calls).toEqual({ incoming: 3, outgoing: 1, total_duration_sec: 510, avg_duration_sec: 128 });
     expect(data.previous).toEqual({ incoming: 1, outgoing: 0 });
   });
+
+test('gece yarısındaki çağrı İstanbul saatine göre doğru güne yazılır', async () => {
+  const { body: { data } } = await get('?date=2026-11-20');
+
+  // 00:30 çağrısı 20 Kasım gününe dahil olmalı.
+  expect(data.hourly[0]).toEqual({
+    hour: 0,
+    incoming: 1,
+    outgoing: 0,
+  });
+
+  // 19 Kasım 23:50 çağrısı önceki güne ait olmalı.
+  expect(data.previous).toEqual({
+    incoming: 1,
+    outgoing: 0,
+  });
+});
+
 
   test('saatlik dağılım 24 saat, doğru saatlere düşer', async () => {
     const { body: { data } } = await get('?date=2026-11-20');
@@ -64,11 +101,20 @@ describe('Günün Analizi', () => {
     expect(data.recentCallers[1]).toMatchObject({ calls: 2, last_direction: 'giden' });
   });
 
-  test('ticket ve teklif sayıları', async () => {
-    const { body: { data } } = await get('?date=2026-11-20');
-    expect(data.tickets).toMatchObject({ open: 1, waiting: 1 });
-    expect(data.offers).toEqual({ draft: 1, sent: 1 });
+  test('ticket ve teklif sayıları bilinen test verisiyle eşleşir', async () => {
+  const { body: { data } } = await get('?date=2026-11-20');
+
+  expect(data.tickets).toEqual({
+  open: 1,
+  waiting: 1,
+  created_today: 2,
+});
+
+  expect(data.offers).toEqual({
+    draft: 1,
+    sent: 1,
   });
+});
 
   test('tarih verilmezse bugün döner', async () => {
     const res = await get();
