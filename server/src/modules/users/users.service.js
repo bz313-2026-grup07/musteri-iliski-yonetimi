@@ -10,6 +10,21 @@ function listUsers() {
   return db('users').select(PUBLIC_COLUMNS).orderBy('full_name');
 }
 
+// Bilet ataması için aktif kullanıcıları ve mevcut pasif atananı listeler.
+function listAssignableUsers(ticketId) {
+  return db('users')
+    .select('id', 'full_name', 'is_active')
+    .where((query) => {
+      query
+        .where('is_active', true)
+        .orWhereIn(
+          'id',
+          db('tickets').select('assigned_to').where({ id: ticketId }).whereNotNull('assigned_to'),
+        );
+    })
+    .orderBy('full_name');
+}
+
 async function createUser({ fullName, email, password, role, extension }) {
   const [user] = await db('users')
     .insert({
@@ -48,4 +63,4 @@ async function updateUser(id, input, currentUserId) {
   return user;
 }
 
-module.exports = { listUsers, createUser, updateUser, BCRYPT_ROUNDS };
+module.exports = { listUsers, listAssignableUsers, createUser, updateUser, BCRYPT_ROUNDS };

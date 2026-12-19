@@ -50,9 +50,14 @@ export default function TicketDetail() {
   }, [id, applyThread]);
 
   useEffect(() => {
-    if (!canManage) return;
-    api.get('/users').then((res) => setUsers(res.data.data)).catch(() => setUsers([]));
-  }, [canManage]);
+    if (!canManage) {
+      setUsers([]);
+      return;
+    }
+    api.get(`/users/assignable?ticketId=${id}`)
+      .then((res) => setUsers(res.data.data))
+      .catch(() => setUsers([]));
+  }, [canManage, id]);
 
   const refresh = () => fetchThread(id).then(applyThread).catch((err) => setNotice(errorMessage(err)));
 
