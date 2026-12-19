@@ -1,0 +1,54 @@
+[
+  {
+    "endpoint": "Müşteri arama",
+    "route": "/api/customers?q=musteri&page=1&pageSize=25",
+    "durationSeconds": 60,
+    "concurrentConnections": 10,
+    "totalRequests": 6889,
+    "averageLatencyMs": 86.56,
+    "p95LatencyMs": 106,
+    "errors": 0,
+    "timeouts": 0,
+    "non2xxResponses": 0,
+    "errorRatePercent": 0
+  },
+  {
+    "endpoint": "Müşteri zaman çizelgesi",
+    "route": "/api/customers/1/timeline",
+    "durationSeconds": 60,
+    "concurrentConnections": 10,
+    "totalRequests": 198033,
+    "averageLatencyMs": 2.51,
+    "p95LatencyMs": 4,
+    "errors": 0,
+    "timeouts": 0,
+    "non2xxResponses": 0,
+    "errorRatePercent": 0
+  },
+  {
+    "endpoint": "Bilet listesi",
+    "route": "/api/tickets?page=1&pageSize=25",
+    "durationSeconds": 60,
+    "concurrentConnections": 10,
+    "totalRequests": 92174,
+    "averageLatencyMs": 6.01,
+    "p95LatencyMs": 8,
+    "errors": 0,
+    "timeouts": 0,
+    "non2xxResponses": 0,
+    "errorRatePercent": 0
+  },
+  {
+    "endpoint": "Günlük analiz",
+    "route": "/api/dashboard/daily?date=2026-12-19",
+    "durationSeconds": 60,
+    "concurrentConnections": 10,
+    "totalRequests": 40107,
+    "averageLatencyMs": 14.46,
+    "p95LatencyMs": 20,
+    "errors": 0,
+    "timeouts": 0,
+    "non2xxResponses": 0,
+    "errorRatePercent": 0
+  }
+]
