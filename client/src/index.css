@@ -733,3 +733,7 @@ main:focus {
 .import-stat { border: 1px solid var(--bs-border-color); border-radius: .5rem; padding: .6rem .8rem; }
 .import-stat-value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .import-stat-label { font-size: .8rem; color: var(--bs-secondary-color); }
+
+/* Tablo kenarlığı kapsayıcıdan 1px taşıyor; Windows'ta gereksiz dikey kaydırma çubuğu çıkmasın.
+   Yatay kaydırma (dar ekranda geniş tablo) etkilenmez. */
+.table-responsive { overflow-y: hidden; }
