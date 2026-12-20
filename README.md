@@ -14,11 +14,15 @@ BZ313 Yazılım Mühendisliği dersi kapsamında **Prasoft Yazılım** için gel
 
 Gerekenler: **Node.js 22+**, **Docker Desktop** (veya yerel PostgreSQL 16), Git.
 
+Temiz bir bilgisayarda kurulum, programlar yüklüyken **yaklaşık 5–10 dakika** sürer. Bunun büyük kısmı PostgreSQL imajının ve npm paketlerinin ilk indirilmesidir. Depodan sıfırdan yapılan denemede (20.12.2026), indirmeler önbellekteyken kurulum adımlarının tamamı 1 dakikanın altında bitmiştir.
+
+### macOS / Linux
+
 ```bash
 git clone https://github.com/bz313-2026-grup07/musteri-iliski-yonetimi.git
 cd musteri-iliski-yonetimi
 
-# 1) Veritabanı
+# 1) Veritabanı (Docker Desktop açık olmalı)
 docker compose up -d
 
 # 2) API
@@ -35,6 +39,31 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/bz313-2026-grup07/musteri-iliski-yonetimi.git
+cd musteri-iliski-yonetimi
+docker compose up -d
+
+cd server
+Copy-Item .env.example .env
+npm install
+npm run migrate
+npm run seed
+npm run dev
+```
+
+İkinci bir PowerShell penceresinde:
+
+```powershell
+cd musteri-iliski-yonetimi\client
+npm install
+npm run dev
+```
+
+Tarayıcıda **http://localhost:5173** açılır. Kurulumun doğru olduğunu `server` klasöründe `npm test` ile doğrulayabilirsiniz; bütün testler geçmelidir.
+
 **Geliştirme hesapları** (parola hepsi için `Parola123!`):
 
 | E-posta | Rol |
@@ -47,6 +76,21 @@ Fizibilitedeki hacimle (16.000 müşteri, 50.000 çağrı) denemek için:
 ```bash
 SEED_CUSTOMERS=16000 SEED_CALLS=50000 npm run seed
 ```
+PowerShell'de:
+```powershell
+$env:SEED_CUSTOMERS=16000; $env:SEED_CALLS=50000; npm run seed
+```
+
+### Kurulumda sık karşılaşılan sorunlar
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| `docker` komutu bulunamadı veya "cannot connect to the Docker daemon" | Docker Desktop kapalı | Docker Desktop'ı açın, "Engine running" yazısını bekleyin |
+| Testlerde veya API'de `ECONNREFUSED ...:5432` | Veritabanı konteyneri çalışmıyor | Proje klasöründe `docker compose up -d` |
+| "port 5432 is already allocated" | Bilgisayarda ayrıca PostgreSQL kurulu | Yerel PostgreSQL hizmetini durdurun (Windows: services.msc) |
+| `database "pracrm_test" does not exist` | Test veritabanı yalnızca ilk kurulumda açılır | `docker compose down -v`, ardından `docker compose up -d` ve migrate/seed |
+| Başka bir dala geçince "column/relation does not exist" | O dalda yeni migration var | `server` içinde `npm run db:reset` |
+| Arayüz açılıyor ama giriş yapılamıyor | API çalışmıyor | `server` içinde `npm run dev` penceresinin açık olduğunu kontrol edin |
 
 ## Sık kullanılan komutlar (`server/` içinde)
 

@@ -11,7 +11,11 @@ const EMPTY_FORM = {
   email: '',
   password: '',
   role: ROLES.SALES,
+  extension: '',
 };
+
+// Boş bırakılan dahili numara sunucuya null olarak gider (numara yok).
+const extensionValue = (text) => (text.trim() === '' ? null : text.trim());
 
 export default function Users() {
   const { user } = useAuth();
@@ -55,7 +59,7 @@ export default function Users() {
     setNotice('');
 
     try {
-      await api.post('/users', form);
+      await api.post('/users', { ...form, extension: extensionValue(form.extension) });
       setForm(EMPTY_FORM);
       setShowForm(false);
       setNotice('Kullanıcı başarıyla oluşturuldu.');
@@ -93,6 +97,12 @@ export default function Users() {
       return;
     }
     updateUser(target.id, { role });
+  }
+
+  function changeExtension(target, text) {
+    const extension = extensionValue(text);
+    if (extension === (target.extension ?? null)) return;
+    updateUser(target.id, { extension });
   }
 
   function toggleActive(target) {
@@ -192,6 +202,22 @@ export default function Users() {
                 </select>
                 {fieldErrors.role && <div className="invalid-feedback">{fieldErrors.role}</div>}
               </div>
+
+              <div className="col-md-6">
+                <label htmlFor="user-extension" className="form-label">Dahili no</label>
+                <input
+                  id="user-extension"
+                  inputMode="numeric"
+                  className={`form-control ${fieldErrors.extension ? 'is-invalid' : ''}`}
+                  value={form.extension}
+                  onChange={(e) => setField('extension', e.target.value)}
+                  aria-describedby="user-extension-help"
+                />
+                <div id="user-extension-help" className="form-text">
+                  Santraldeki dahili numara (2-6 rakam). Çağrı aktarımında temsilci bu numarayla eşleştirilir.
+                </div>
+                {fieldErrors.extension && <div className="invalid-feedback">{fieldErrors.extension}</div>}
+              </div>
             </div>
 
             <button type="submit" className="btn btn-success mt-3" disabled={saving}>
@@ -214,6 +240,7 @@ export default function Users() {
                     <th scope="col">Ad soyad</th>
                     <th scope="col">E-posta</th>
                     <th scope="col">Rol</th>
+                    <th scope="col">Dahili no</th>
                     <th scope="col">Durum</th>
                     <th scope="col">İşlemler</th>
                   </tr>
@@ -243,6 +270,19 @@ export default function Users() {
                               <option key={role} value={role}>{ROLE_LABELS[role]}</option>
                             ))}
                           </select>
+                        </td>
+                        <td>
+                          <input
+                            key={item.extension ?? ''}
+                            className="form-control form-control-sm"
+                            style={{ width: 90 }}
+                            inputMode="numeric"
+                            defaultValue={item.extension ?? ''}
+                            disabled={busy}
+                            aria-label={`${item.full_name} dahili numarası`}
+                            onBlur={(e) => changeExtension(item, e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                          />
                         </td>
                         <td>
                           <span className={`badge ${item.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>

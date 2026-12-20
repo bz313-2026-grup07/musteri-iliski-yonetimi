@@ -10,14 +10,15 @@ Bu rapor, projede uygulanan test düzeylerini, sınır durumu çözümlemesini, 
 | Gösterge | Değer |
 |---|---|
 | Sunucu birim testi | 184 (`server/tests/unit/`) |
-| Sunucu entegrasyon testi | 207 (`server/tests/*.test.js`, gerçek PostgreSQL) |
-| Arayüz birim testi | 52 (`client/src/**/*.test.js`, Vitest) |
+| Sunucu entegrasyon testi | 209 (`server/tests/*.test.js`, gerçek PostgreSQL) |
+| Arayüz birim testi | 62 (`client/src/**/*.test.js`, Vitest) |
 | Uçtan uca (sistem) testi | 7 (`e2e/tests/`, Playwright) |
-| **Toplam** | **450** |
+| **Toplam** | **462** |
 | Satır kapsamı (sunucu) | %99,3 |
-| Dal kapsamı (sunucu) | %87,5 |
+| Dal kapsamı (sunucu) | %87,8 |
 | Mutasyon testi | 16 mutasyonun 16'sı yakalandı |
 | Test sırasında bulunan ve düzeltilen hata | 5 (bkz. Bölüm 7) |
+| Kullanıcı testi bulgusu ve düzeltmesi | 2 (bkz. `kullanici-testi.md`) |
 
 Tüm testler her birleştirme isteğinde (PR) GitHub Actions üzerinde otomatik çalışır: sunucu testleri kapsam ölçümüyle, arayüz testleri derlemeden önce, uçtan uca testler ayrı bir işte gerçek veritabanı ve tarayıcıyla.
 
@@ -25,15 +26,15 @@ Tüm testler her birleştirme isteğinde (PR) GitHub Actions üzerinde otomatik 
 
 | Düzey | Sorduğu soru | Projedeki karşılığı | Sayı |
 |---|---|---|---:|
-| Birim | Tek bir iş kuralı doğru mu? | Teklif durum geçişleri, alan doğrulama şemaları, tutar ve tarih ayrıştırma, rol kontrolü, menü süzme, biçimlendirme | 236 |
-| Entegrasyon | Parçalar birlikte doğru çalışıyor mu? | Her uç nokta için başarılı istek, 400, 401, 403, 404; veritabanına yazılan kayıt ve denetim kaydı | 207 |
+| Birim | Tek bir iş kuralı doğru mu? | Teklif durum geçişleri, alan doğrulama şemaları, tutar ve tarih ayrıştırma, rol kontrolü, menü süzme, biçimlendirme, müşteri seçicide klavye | 246 |
+| Entegrasyon | Parçalar birlikte doğru çalışıyor mu? | Her uç nokta için başarılı istek, 400, 401, 403, 404; veritabanına yazılan kayıt ve denetim kaydı | 209 |
 | Sistem (uçtan uca) | Ekrandan başlayan akış tamamlanıyor mu? | Teklif hazırlama ve sunma, bilet açma ve kapatma, rol bazlı erişim, telefon genişliğinde görünüm | 7 |
-| Kabul | Müşterinin işi kararlaştırılan ölçütlerle karşılanıyor mu? | Issue'lardaki kabul ölçütleri ve `musteri-kabul-formu.md` | Prasoft ile yapılacak |
+| Kabul | Müşterinin işi kararlaştırılan ölçütlerle karşılanıyor mu? | Issue'lardaki kabul ölçütleri ve `musteri-kabul-formu.md` (bkz. Bölüm 11) | 10 ölçüt |
 
 ```
             ▲ uçtan uca: 7        yavaş, kritik akışlar
-           ▲▲▲ entegrasyon: 207   uç noktalar ve veritabanı
-        ▲▲▲▲▲▲▲ birim: 236        hızlı, iş kuralları ve sınırlar
+           ▲▲▲ entegrasyon: 209   uç noktalar ve veritabanı
+        ▲▲▲▲▲▲▲ birim: 246        hızlı, iş kuralları ve sınırlar
 ```
 
 İş kuralları birim testleriyle, uç noktalar entegrasyon testleriyle, yalnızca en kritik akışlar uçtan uca testlerle sınanır. Sunucu birim testleri yaklaşık 1 saniyede, entegrasyon testleri yaklaşık 15 saniyede, uçtan uca testler yaklaşık 30 saniyede çalışır.
@@ -193,4 +194,26 @@ Sistem henüz canlı ortamda çalışmadığı için MTBF, MTTR ve hazır bulunu
 - Test odaklı geliştirme (önce başarısız test) dönemin başında uygulanmamış, testler kodla birlikte veya koddan sonra yazılmıştır. Testlerin davranışı gerçekten sınadığı, mutasyon testiyle sonradan doğrulanmıştır. Bu çalışmada bulunan hatalarda ise önce hatayı gösteren test yazılmış, ardından düzeltme yapılmıştır.
 - Arayüz bileşenlerinin (React) tek başına testleri yoktur; arayüz davranışı uçtan uca testlerle sınanır.
 - Uçtan uca testler yalnızca Chromium tarayıcısında çalışır.
-- Kabul testi Prasoft ile birlikte `musteri-kabul-formu.md` üzerinden yapılacaktır.
+- Kabul testi Prasoft ile birlikte `musteri-kabul-formu.md` üzerinden yapılacaktır; ekip ön kontrolü Bölüm 11'dedir.
+
+## 11. Kabul testi
+
+Kabul testi, ilk sürüm gereksinimlerinin müşterinin işini karşılayıp karşılamadığını Prasoft'un kendi denemesiyle doğrulamak için yapılır. Ölçütler görüşme tutanağından ve issue'lardaki kabul ölçütlerinden türetilmiş, `musteri-kabul-formu.md` dosyasında adım adım yazılmıştır.
+
+Kabul toplantısından önce ekip, formdaki her satırı aynı adımlarla denemiş ve otomatik testlerle eşleştirmiştir (ekip ön kontrolü, 20.12.2026):
+
+| No | Gereksinim | Ekip ön kontrolü | Dayanak |
+|---|---|---|---|
+| K-1 | Görüşme notları ve takip | Geçti | `interactions.test.js`, `notifications.test.js`, klavyeyle elle deneme |
+| K-2 | Taleplerin görüntülenmesi ve yanıtlanması | Geçti | `e2e/tests/bilet-akisi.spec.js` |
+| K-3 | Satış teklifi | Geçti | `e2e/tests/teklif-akisi.spec.js`, `unit/offerRules.test.js` |
+| K-4 | Çağrı kayıtlarının aktarımı | Örnek biçimle geçti | `imports.test.js`; Prasoft'un gerçek santral dosyası bekleniyor |
+| K-5 | Eski müşteri listesinin aktarımı | Örnek biçimle geçti | `customerImport.test.js`; 16.000 kayıt 0,82 sn |
+| K-6 | Günlük çağrı ve bilet özeti | Geçti | `dashboard.test.js` |
+| K-7 | Rol bazlı yetki | Geçti | `e2e/tests/yetki-ve-gorunum.spec.js`, uç noktalardaki 403 testleri |
+| K-8 | KVKK: denetim kaydı, kayıtlarda kişisel veri olmaması | Geçti | `messages.test.js`, `logging.test.js` |
+| K-9 | Yanıt süresi (3 sn altı) | Geçti | Bölüm 9, müşteri arama p99 207 ms |
+| K-10 | Telefon ve tablette kullanım | Geçti | `e2e/tests/yetki-ve-gorunum.spec.js` (320 ve 390 px) |
+
+**Sonuç:** On ölçütün tamamı ekip ön kontrolünden geçmiştir. K-4 ve K-5, Prasoft'un gerçek dosya biçimi gelmeden yalnızca örnek biçimle doğrulanabilmiştir; kabul toplantısında bu iki satır gerçek dosyayla tekrar denenecektir. Müşteri tarafındaki sonuç ve imzalar `musteri-kabul-formu.md` üzerinde toplanacaktır.
+
