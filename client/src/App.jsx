@@ -15,6 +15,12 @@ import Notifications from './pages/Notifications';
 import Placeholder from './pages/Placeholder';
 import { ROLES } from './constants';
 import Tickets from './pages/Tickets';
+import InternalTickets from './pages/InternalTickets';
+import InternalTicketDetail from './pages/InternalTicketDetail';
+import Hosting from './pages/Hosting';
+import Surveys from './pages/Surveys';
+import Invoices from './pages/Invoices';
+import Lifecycle from './pages/Lifecycle';
 
 // Üst bardaki arama aynı sayfadayken de yeni sorguyla açılsın diye key olarak query string kullanılıyor.
 function CustomersRoute() {
@@ -41,6 +47,15 @@ export default function App() {
               <Route path="biletler/:id" element={<TicketDetail />} />
 
               <Route path="bildirimler" element={<Notifications />} />
+              <Route path="sirket-ici-ticket" element={<InternalTickets />} />
+              <Route path="sirket-ici-ticket/:id" element={<InternalTicketDetail />} />
+              <Route path="hosting" element={<Hosting />} />
+              <Route path="anketler" element={<Surveys />} />
+
+              <Route element={<ProtectedRoute roles={[ROLES.SALES]} />}>
+                <Route path="myd" element={<Lifecycle />} />
+                <Route path="faturalar" element={<Invoices />} />
+              </Route>
 
               <Route element={<ProtectedRoute roles={[ROLES.SUPPORT]} />}>
                 <Route path="aktarim" element={<DataImport />} />

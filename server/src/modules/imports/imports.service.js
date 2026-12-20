@@ -1,5 +1,6 @@
 // Aktarım türlerinin (çağrı, müşteri) ortak altyapısı: dosya okuma, aktarım kaydı, hatalı satırlar, geçmiş.
 const db = require('../../db');
+const { ROLES } = require('../../constants');
 const { badRequest, notFound } = require('../../utils/httpError');
 const { paginate } = require('../../utils/query');
 const { readCsv } = require('./csv');
@@ -15,20 +16,26 @@ function jobQuery() {
   return db('import_jobs as j').leftJoin('users as u', 'u.id', 'j.started_by').select(JOB_COLUMNS);
 }
 
-async function getJob(id) {
+// Fatura aktarımları muhasebe verisi içerir; yalnızca yönetim görür.
+const ADMIN_ONLY_TYPES = ['invoices'];
+const hiddenFrom = (viewer) => (viewer && viewer.role !== ROLES.ADMIN ? ADMIN_ONLY_TYPES : []);
+
+async function getJob(id, viewer) {
   const job = await jobQuery().where('j.id', id).first();
-  if (!job) throw notFound('Aktarım bulunamadı');
+  if (!job || hiddenFrom(viewer).includes(job.type)) throw notFound('Aktarım bulunamadı');
   return job;
 }
 
-function listJobs(filters, pagination) {
+function listJobs(filters, pagination, viewer) {
   const query = jobQuery().orderBy('j.started_at', 'desc').orderBy('j.id', 'desc');
   if (filters.type) query.where('j.type', filters.type);
+  const hidden = hiddenFrom(viewer);
+  if (hidden.length) query.whereNotIn('j.type', hidden);
   return paginate(query, pagination);
 }
 
-async function listErrors(jobId, pagination) {
-  await getJob(jobId);
+async function listErrors(jobId, pagination, viewer) {
+  await getJob(jobId, viewer);
   const query = db('import_errors').select('id', 'row_number', 'raw', 'reason').where({ job_id: jobId }).orderBy('row_number');
   return paginate(query, pagination);
 }

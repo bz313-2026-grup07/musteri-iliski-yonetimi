@@ -103,9 +103,19 @@ Kurallar:
 | GET | `/api/attachments/:id/download` | giriş yapmış |
 | POST | `/api/imports/calls`, `/api/imports/customers` (multipart, alan `file`) | teknik |
 | POST | `/api/integrations/customers` | `x-api-key` (INTEGRATION_API_KEY) |
-| GET | `/api/imports?type=calls\|customers`, `/api/imports/:id`, `/api/imports/:id/errors` | teknik |
+| POST | `/api/imports/invoices` (multipart, alan `file`) | yonetim |
+| GET | `/api/imports?type=calls\|customers\|invoices`, `/api/imports/:id`, `/api/imports/:id/errors` | teknik (fatura aktarımları yalnızca yonetim) |
 | GET | `/api/dashboard/daily?date=YYYY-MM-DD` | giriş yapmış |
 | GET | `/api/notifications`, `/api/notifications/count` | giriş yapmış (yalnızca kendi kayıtları) |
+| GET, POST | `/api/internal-tickets`, `/api/internal-tickets/assignees`, `/api/internal-tickets/:id[/comments]` | giriş yapmış |
+| PATCH | `/api/internal-tickets/:id` | talebi açan, atanan veya yonetim |
+| GET | `/api/hosting?q=&customerId=&kind=&state=expired\|soon\|active`, `/api/hosting/:id` | giriş yapmış |
+| POST, PATCH, DELETE | `/api/hosting[/:id]` | teknik |
+| GET, POST | `/api/surveys?customerId=&score=&from=&to=`, `/api/surveys/:id` | giriş yapmış |
+| DELETE | `/api/surveys/:id` | yonetim |
+| GET | `/api/invoices?q=&customerId=&status=&overdue=&from=&to=`, `/api/invoices/:id` | satis |
+| POST, PATCH, DELETE | `/api/invoices[/:id]` | yonetim |
+| GET | `/api/lifecycle?stage=&owner=me&q=` | satis |
 | GET | `/api/health` | herkese açık |
 
 Ayrıntılı örnekler: `docs/api/biletler.md`, `docs/api/gorusme-notlari.md`, `docs/api/teklifler.md`, `docs/api/cagri-aktarimi.md`, `docs/api/musteri-aktarimi.md`, `docs/api/bildirimler.md`

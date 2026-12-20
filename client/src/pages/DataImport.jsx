@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
+import { useAuth } from '../auth/useAuth';
 import { formatDateTime } from '../utils/format';
 import PageHeader from '../components/PageHeader';
 import Panel from '../components/Panel';
@@ -58,7 +59,31 @@ const TYPES = {
     rules: 'Hatalı satırlar aktarımı durdurmaz. Aynı dosyayı tekrar yüklemek kayıt sayısını değiştirmez; yalnızca değişen müşteriler güncellenir.',
     empty: 'Henüz müşteri aktarımı yapılmadı.',
   },
+  invoices: {
+    tab: 'Faturalar',
+    title: 'Fatura dosyası yükle',
+    icon: 'receipt',
+    adminOnly: true,
+    sampleName: 'ornek-fatura-dosyasi.csv',
+    sample: [
+      'Fatura No;Müşteri No;Fatura Tarihi;Vade Tarihi;Tutar;Para Birimi;Durum;Ödeme Tarihi;Dekont No',
+      'PRA2026000000101;PRA-00001;01.12.2026;31.12.2026;45.250,50;TL;Bekliyor;;',
+      'PRA2026000000102;PRA-00002;15.11.2026;15.12.2026;12.000,00;TL;Ödendi;20.11.2026;DK-55871',
+    ],
+    columns: [
+      ['Fatura No', 'zorunlu', 'e-Fatura numarası; aynı numara tekrar gelirse fatura güncellenir'],
+      ['Müşteri No', 'zorunlu', 'müşteri aktarımındaki numara; eşleşmeyen satır reddedilir'],
+      ['Fatura Tarihi', 'zorunlu', '01.12.2026 veya 2026-12-01'],
+      ['Tutar', 'zorunlu', '45.250,50 veya 45250.50'],
+      ['Vade Tarihi, Para Birimi', null, 'para birimi boşsa TL kabul edilir'],
+      ['Durum, Ödeme Tarihi, Dekont No', null, 'Bekliyor / Ödendi / İptal; ödeme bilgisi yalnızca ödenmiş faturada saklanır'],
+    ],
+    rules: 'Önce müşteri listesinin aktarılmış olması gerekir. Aynı dosyayı tekrar yüklemek faturaları çoğaltmaz; yalnızca değişenler güncellenir.',
+    empty: 'Henüz fatura aktarımı yapılmadı.',
+  },
 };
+const TYPE_PARAMS = { musteri: 'customers', fatura: 'invoices' };
+const PARAM_OF = { customers: 'musteri', invoices: 'fatura' };
 
 function downloadSample(config) {
   const url = URL.createObjectURL(new Blob([`\uFEFF${config.sample.join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
@@ -69,7 +94,10 @@ function downloadSample(config) {
 
 export default function DataImport() {
   const [params, setParams] = useSearchParams();
-  const type = params.get('tur') === 'musteri' ? 'customers' : 'calls';
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole();
+  const requested = TYPE_PARAMS[params.get('tur')] ?? 'calls';
+  const type = TYPES[requested].adminOnly && !isAdmin ? 'calls' : requested;
   const config = TYPES[type];
   const fileInput = useRef(null);
   const [file, setFile] = useState(null);
@@ -91,7 +119,7 @@ export default function DataImport() {
 
   function switchType(next) {
     if (next === type) return;
-    setParams(next === 'customers' ? { tur: 'musteri' } : {});
+    setParams(PARAM_OF[next] ? { tur: PARAM_OF[next] } : {});
     setFile(null);
     setUploadError('');
     setSelected(null);
@@ -130,10 +158,10 @@ export default function DataImport() {
 
   return (
     <>
-      <PageHeader title="Veri Aktarımı" subtitle="Santral çağrı kayıtlarını ve eski sistemdeki müşteri listesini sisteme yükleyin" />
+      <PageHeader title="Veri Aktarımı" subtitle="Santral çağrı kayıtlarını, eski sistemdeki müşteri listesini ve e-Fatura listesini sisteme yükleyin" />
 
       <div className="btn-group mb-3" role="group" aria-label="Aktarım türü">
-        {Object.entries(TYPES).map(([key, t]) => (
+        {Object.entries(TYPES).filter(([, t]) => isAdmin || !t.adminOnly).map(([key, t]) => (
           <button key={key} type="button" className={`btn ${key === type ? 'btn-primary' : 'btn-outline-primary'}`}
             aria-pressed={key === type} onClick={() => switchType(key)}>
             <i className={`bi bi-${t.icon} me-1`} aria-hidden="true" />{t.tab}

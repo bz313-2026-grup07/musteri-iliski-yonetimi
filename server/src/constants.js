@@ -47,6 +47,52 @@ const CALL_DIRECTION = Object.freeze({
   OUTBOUND: 'giden',
 });
 
+// --- Ek modüller (Prasoft onayı bekleyen prototipler; ayrıntı: docs/api/ek-moduller.md) ---
+
+const INTERNAL_TICKET_STATUS = Object.freeze({
+  OPEN: 'acik',
+  IN_PROGRESS: 'islemde',
+  DONE: 'tamamlandi',
+});
+
+const INTERNAL_TICKET_CATEGORY = Object.freeze({
+  IT: 'bilgi_islem',
+  ADMIN: 'idari',
+  HR: 'insan_kaynaklari',
+  OTHER: 'diger',
+});
+
+const PRIORITY = Object.freeze({
+  LOW: 'dusuk',
+  NORMAL: 'normal',
+  HIGH: 'yuksek',
+});
+
+const HOSTING_KIND = Object.freeze({
+  HOSTING: 'hosting',
+  DOMAIN: 'alan_adi',
+  SSL: 'ssl',
+  EMAIL: 'eposta',
+});
+
+// Bitişine bu kadar gün veya daha az kalan hizmet "yenileme yaklaşıyor" sayılır.
+const HOSTING_WARNING_DAYS = 30;
+
+const INVOICE_STATUS = Object.freeze({
+  PENDING: 'bekliyor',
+  PAID: 'odendi',
+  CANCELLED: 'iptal',
+});
+
+// Müşteri Yaşam Döngüsü (MYD) aşamaları; mevcut kayıtlardan hesaplanır.
+const LIFECYCLE_STAGE = Object.freeze({
+  NEW: 'yeni',
+  CONTACT: 'iletisimde',
+  OFFER: 'teklif',
+  WON: 'musteri',
+  LOST: 'kaybedildi',
+});
+
 module.exports = {
   TIMEZONE,
   ROLES,
@@ -57,4 +103,11 @@ module.exports = {
   CURRENCIES,
   INTERACTION_CHANNEL,
   CALL_DIRECTION,
+  INTERNAL_TICKET_STATUS,
+  INTERNAL_TICKET_CATEGORY,
+  PRIORITY,
+  HOSTING_KIND,
+  HOSTING_WARNING_DAYS,
+  INVOICE_STATUS,
+  LIFECYCLE_STAGE,
 };
