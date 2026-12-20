@@ -1,0 +1,13 @@
+{
+  "name": "pracrm-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Uçtan uca (sistem) testleri: tarayıcıda gerçek API ve veritabanıyla kritik kullanıcı akışları",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api, { tokenStore } from '../api/client';
 import { AuthContext } from './useAuth';
-import { ROLES } from '../constants';
+import { canAccess } from './roles';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const hasRole = useCallback(
-    (...roles) => Boolean(user) && (user.role === ROLES.ADMIN || roles.includes(user.role)),
+    (...roles) => canAccess(user, roles),
     [user],
   );
 

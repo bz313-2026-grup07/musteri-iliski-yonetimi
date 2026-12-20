@@ -38,6 +38,9 @@ Kurallar:
 - Express 5 async hataları kendisi yakalar; `try/catch` sadece hatayı gerçekten ele alacaksanız yazılır.
 - Yorumlar "ne" değil "neden" sorusunu yanıtlar. Kod zaten ne yaptığını söylüyorsa yorum yazmayın.
 - Yeni modülü `src/app.js` dosyasına bağlayın; `tests/` altına en az başarılı istek, 400 ve 403 testleri yazın.
+- İş kuralının sınır durumlarını (sınırın altı, kendisi, üstü) `tests/unit/` altında birim testiyle sınayın.
+- Her hata düzeltmesi, hatayı yeniden üreten bir testle birlikte gelir (`tests/regression.test.js` veya ilgili modülün testi).
+- Kayıt için `console.log` yerine `utils/logger.js` kullanın; kayda parola, token, e-posta, istek gövdesi veya arama metni yazmayın.
 
 ## 4. Veritabanı
 

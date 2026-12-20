@@ -275,6 +275,8 @@ main:focus {
 
 .topbar-search {
   flex: 1;
+  /* Dar ekranda arama kutusu daralabilmeli; aksi hâlde kullanıcı menüsü ekranın dışına taşar. */
+  min-width: 0;
   max-width: 460px;
   display: flex;
   align-items: center;
@@ -300,6 +302,7 @@ main:focus {
 
 .topbar-end {
   margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 6px;

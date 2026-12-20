@@ -61,6 +61,7 @@ function runTest(name, route, token) {
         totalRequests: total,
         averageLatencyMs: result.latency.average,
         p95LatencyMs: result.latency.p95,
+        p99LatencyMs: result.latency.p99,
         errors: result.errors,
         timeouts: result.timeouts,
         non2xxResponses: result.non2xx,

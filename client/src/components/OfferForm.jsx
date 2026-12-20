@@ -2,6 +2,7 @@ import { useState } from 'react';
 import api, { errorMessage } from '../api/client';
 import { CURRENCIES } from '../constants';
 import { todayIstanbul } from '../utils/format';
+import { parseAmount } from '../utils/fieldErrors';
 import CustomerPicker from './CustomerPicker';
 
 const fromOffer = (o) => ({
@@ -11,14 +12,6 @@ const fromOffer = (o) => ({
   currency: o?.currency ?? 'TRY',
   offerDate: o?.offer_date ?? todayIstanbul(),
 });
-
-// Kullanıcı Türkçe alışkanlıkla "45.250,50" yazabilir; binlik noktaları atıp virgülü ondalık sayıyoruz.
-function parseAmount(text) {
-  const cleaned = text.trim().replace(/\s/g, '');
-  if (!cleaned) return NaN;
-  const normalized = cleaned.includes(',') ? cleaned.replace(/\./g, '').replace(',', '.') : cleaned;
-  return /^\d+(\.\d+)?$/.test(normalized) ? Number(normalized) : NaN;
-}
 
 /**
  * offer verilirse düzenler; verilmezse yeni teklif açar.

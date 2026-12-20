@@ -61,6 +61,8 @@ beforeAll(async () => {
   await db('offers').insert([
     { customer_id: customer.id, user_id: 2, title: 'Eski sunulmuş', amount: 45000, status: 'sunuldu', offer_date: istanbulDay(-10) },
     { customer_id: customer.id, user_id: 2, title: 'Tam 7 gün', amount: 1000, status: 'sunuldu', offer_date: istanbulDay(-7) },
+    // Sınırın hemen altı: 6 gündür bekleyen teklif henüz hatırlatılmaz.
+    { customer_id: customer.id, user_id: 2, title: '6 gün', amount: 1000, status: 'sunuldu', offer_date: istanbulDay(-6) },
     { customer_id: customer.id, user_id: 2, title: 'Yeni sunulmuş', amount: 1000, status: 'sunuldu', offer_date: istanbulDay(-2) },
     { customer_id: customer.id, user_id: 2, title: 'Hazırlanıyor', amount: 1000, status: 'hazirlandi', offer_date: istanbulDay(-20) },
     { customer_id: customer.id, user_id: 2, title: 'Onaylandı', amount: 1000, status: 'onaylandi', offer_date: istanbulDay(-20) },
