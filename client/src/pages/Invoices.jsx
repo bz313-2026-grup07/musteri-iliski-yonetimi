@@ -12,7 +12,7 @@ import Pagination from '../components/Pagination';
 import CustomerPicker from '../components/CustomerPicker';
 import Field from '../components/extra/Field';
 import { control } from '../utils/control';
-import PrototypeNote from '../components/extra/PrototypeNote';
+import PageHint from '../components/extra/PageHint';
 
 const PAGE_SIZE = 25;
 const STATUS = byValue(INVOICE_STATUSES);
@@ -170,10 +170,7 @@ export default function Invoices() {
           </>
         )}
       </PageHeader>
-      <PrototypeNote>
-        Görüşmede istenen e-Fatura aktarımı için hazırlandı; Prasoft'un kullandığı e-Fatura platformu netleşince dosya biçimi ona göre güncellenecek.
-        {!isAdmin && ' Faturaları yalnızca yönetim girebilir; siz müşterilerinizin ödeme durumunu görebilirsiniz.'}
-      </PrototypeNote>
+      {!isAdmin && <PageHint>Faturaları yalnızca yönetim girebilir; siz müşterilerinizin ödeme durumunu görebilirsiniz.</PageHint>}
 
       {showForm && (
         <Panel title="Yeni fatura" icon="receipt" color="teal">

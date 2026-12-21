@@ -6,7 +6,7 @@ import useApiList, { useDebounced } from '../hooks/useApiList';
 import PageHeader from '../components/PageHeader';
 import Panel from '../components/Panel';
 import Pagination from '../components/Pagination';
-import PrototypeNote from '../components/extra/PrototypeNote';
+import PageHint from '../components/extra/PageHint';
 
 const PAGE_SIZE = 25;
 const STAGE = byValue(LIFECYCLE_STAGES);
@@ -26,10 +26,9 @@ export default function Lifecycle() {
   return (
     <>
       <PageHeader title="Müşteri Yaşam Döngüsü (MYD)" subtitle="Müşterilerin satış sürecinde hangi aşamada olduğu" />
-      <PrototypeNote>
-        "MYD" menü adı Müşteri Yaşam Döngüsü olarak yorumlanmıştır. Aşamalar ayrıca girilmez; teklif, fatura, görüşme,
-        bilet ve çağrı kayıtlarından otomatik hesaplanır.
-      </PrototypeNote>
+      <PageHint>
+        Aşamalar ayrıca girilmez; teklif, fatura, görüşme, bilet ve çağrı kayıtlarından otomatik hesaplanır.
+      </PageHint>
 
       <ol className="row g-2 list-unstyled mb-3" aria-label="Aşamalar">
         {LIFECYCLE_STAGES.map((s) => (
