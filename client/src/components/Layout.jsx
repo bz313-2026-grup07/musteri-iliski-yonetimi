@@ -6,6 +6,7 @@ import { visibleMenu } from '../auth/roles';
 import { APP_NAME, COMPANY_NAME, MENU } from '../config';
 import { ROLE_LABELS } from '../constants';
 import { NOTIFICATIONS_CHANGED } from '../notifications';
+import prasoftLogo from '../assets/prasoft-logo.png';
 
 // Zildeki sayı her sayfa geçişinde ve bir bildirim kapatıldığında yenilenir.
 function useNotificationCount() {
@@ -62,7 +63,7 @@ export default function Layout() {
 
       <aside className="sidebar" aria-label="Ana menü">
         <NavLink to="/" className="brand" aria-label={`${APP_NAME} ana sayfa`}>
-          <span className="brand-mark" aria-hidden="true">P</span>
+          <img src={prasoftLogo} alt="" className="brand-logo" />
           <span className="brand-name">{APP_NAME}</span>
         </NavLink>
 
