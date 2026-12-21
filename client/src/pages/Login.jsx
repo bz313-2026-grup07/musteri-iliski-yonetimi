@@ -51,9 +51,6 @@ export default function Login() {
   return (
     <div className="login">
       <aside className="login-side">
-        <div className="login-glow login-glow-a" aria-hidden="true" />
-        <div className="login-glow login-glow-b" aria-hidden="true" />
-
         <div className="login-brand">
           <span className="brand-mark" aria-hidden="true">P</span>
           <span className="brand-name">{APP_NAME}</span>
