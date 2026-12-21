@@ -12,7 +12,7 @@ import Pagination from '../components/Pagination';
 import CustomerPicker from '../components/CustomerPicker';
 import Field from '../components/extra/Field';
 import { control } from '../utils/control';
-import PrototypeNote from '../components/extra/PrototypeNote';
+import PageHint from '../components/extra/PageHint';
 
 const PAGE_SIZE = 25;
 const KIND = byValue(HOSTING_KINDS);
@@ -174,7 +174,7 @@ export default function Hosting() {
           </button>
         )}
       </PageHeader>
-      <PrototypeNote>Bitişine {warningDays} gün veya daha az kalan hizmetler "yenileme yaklaşıyor" olarak işaretlenir.</PrototypeNote>
+      <PageHint>Bitişine {warningDays} gün veya daha az kalan hizmetler "yenileme yaklaşıyor" olarak işaretlenir.</PageHint>
 
       {editing && (
         <Panel title={editing === 'new' ? 'Yeni hizmet' : `Düzenle: ${editing.name}`} icon="hdd-network" color="amber">

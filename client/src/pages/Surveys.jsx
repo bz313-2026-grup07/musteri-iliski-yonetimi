@@ -12,7 +12,7 @@ import Pagination from '../components/Pagination';
 import CustomerPicker from '../components/CustomerPicker';
 import Field from '../components/extra/Field';
 import { control } from '../utils/control';
-import PrototypeNote from '../components/extra/PrototypeNote';
+import PageHint from '../components/extra/PageHint';
 
 const PAGE_SIZE = 25;
 const CHANNEL = byValue(INTERACTION_CHANNELS);
@@ -126,10 +126,7 @@ export default function Surveys() {
           {showForm ? 'Formu kapat' : 'Sonuç ekle'}
         </button>
       </PageHeader>
-      <PrototypeNote>
-        Görüşme tutanağındaki "müşteri memnuniyetinin artması" başarı ölçütünü izlemek için hazırlandı.
-        Puan 1-5 arasıdır; 4 ve 5 memnun sayılır.
-      </PrototypeNote>
+      <PageHint>Puan 1-5 arasıdır; 4 ve 5 memnun sayılır.</PageHint>
 
       {showForm && (
         <Panel title="Anket sonucu ekle" icon="emoji-smile" color="blue">
