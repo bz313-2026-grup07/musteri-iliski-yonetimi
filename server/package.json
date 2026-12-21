@@ -15,7 +15,8 @@
     "test": "jest --runInBand",
     "test:unit": "jest tests/unit",
     "test:coverage": "jest --runInBand --coverage",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "perf:aktarim": "node scripts/performance-import-test.js"
   },
   "jest": {
     "testEnvironment": "node",

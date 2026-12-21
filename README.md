@@ -81,6 +81,11 @@ PowerShell'de:
 $env:SEED_CUSTOMERS=16000; $env:SEED_CALLS=50000; npm run seed
 ```
 
+16.000 satırlık sahte müşteri dosyasının aktarım süresini ölçmek için (API çalışırken, `server` klasöründe):
+```bash
+npm run perf:aktarim
+```
+
 ### Kurulumda sık karşılaşılan sorunlar
 
 | Belirti | Neden | Çözüm |
