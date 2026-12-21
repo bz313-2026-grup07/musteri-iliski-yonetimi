@@ -67,7 +67,8 @@ async function assertCustomerExists(id) {
   if (!found) throw notFound('Müşteri bulunamadı');
 }
 
-async function getTimeline(customerId) {
+// Faturalar yalnızca satış ve yönetim rollerine gösterilir (bkz. invoices.routes.js).
+async function getTimeline(customerId, { includeInvoices = false } = {}) {
   await assertCustomerExists(customerId);
 
   const { rows } = await db.raw(`
@@ -88,9 +89,20 @@ async function getTimeline(customerId) {
       FROM tickets t
       LEFT JOIN users u ON u.id = t.created_by
      WHERE t.customer_id = :customerId
+    UNION ALL
+    SELECT 'survey', s.id, s.collected_at, s.channel, 'Memnuniyet puanı ' || s.score || '/5',
+           s.comment, u.full_name
+      FROM surveys s
+      LEFT JOIN users u ON u.id = s.collected_by
+     WHERE s.customer_id = :customerId
+    UNION ALL
+    SELECT 'invoice', f.id, (f.issue_date + time '12:00') AT TIME ZONE 'Europe/Istanbul', f.status,
+           'Fatura ' || f.invoice_no, f.amount::text || ' ' || f.currency, NULL
+      FROM invoices f
+     WHERE f.customer_id = :customerId AND :includeInvoices
      ORDER BY at DESC
      LIMIT 200
-  `, { customerId });
+  `, { customerId, includeInvoices });
 
   return rows;
 }

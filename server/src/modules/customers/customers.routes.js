@@ -21,7 +21,8 @@ router.get('/:id', async (req, res) => {
 });
 
 router.get('/:id/timeline', async (req, res) => {
-  const timeline = await customers.getTimeline(Number(req.params.id));
+  const includeInvoices = req.user.role !== ROLES.SUPPORT;
+  const timeline = await customers.getTimeline(Number(req.params.id), { includeInvoices });
   res.json({ data: timeline });
 });
 
