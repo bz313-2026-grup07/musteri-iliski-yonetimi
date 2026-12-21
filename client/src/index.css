@@ -99,12 +99,23 @@ main:focus {
   align-items: center;
   gap: 12px;
   padding: 0 18px;
-  background: linear-gradient(100deg, var(--brand-violet), var(--brand-blue));
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
   text-decoration: none;
 }
 .brand:hover {
-  color: #fff;
+  color: var(--text);
+}
+.brand-logo {
+  height: 34px;
+  width: auto;
+  flex-shrink: 0;
+}
+.brand .brand-name {
+  font-size: 1.05rem;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
 }
 .brand-mark {
   width: 32px;
@@ -218,7 +229,12 @@ main:focus {
   margin-left: var(--sidebar-w-collapsed);
 }
 .is-collapsed .brand {
-  padding: 0 18px;
+  padding: 0 8px;
+  justify-content: center;
+}
+.is-collapsed .brand-logo {
+  height: auto;
+  width: 52px;
 }
 .is-collapsed .brand-name,
 .is-collapsed .menu-label,
