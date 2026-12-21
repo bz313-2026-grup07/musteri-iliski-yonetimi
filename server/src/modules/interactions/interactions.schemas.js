@@ -4,7 +4,8 @@ const { INTERACTION_CHANNEL, CALL_DIRECTION } = require('../../constants');
 const CHANNELS = Object.values(INTERACTION_CHANNEL);
 const DIRECTIONS = Object.values(CALL_DIRECTION);
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih YYYY-AA-GG biçiminde olmalı');
+// Takvimde olmayan gün (ör. 2026-02-30) burada reddedilir; veritabanına ulaşıp 500 hatasına yol açmaz.
+const { isoDate } = require('../../utils/schemas');
 // Arayüz new Date().toISOString() gönderir; saat dilimi bilgisi olmayan değer hangi güne ait olduğu belirsiz kalır.
 const dateTime = z.iso.datetime({ offset: true, error: 'Tarih-saat ISO biçiminde olmalı (ör. 2026-12-07T09:30:00Z)' });
 const optionalText = (max) => z.string().trim().max(max).nullish().transform((v) => (v === '' ? null : v));

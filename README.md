@@ -8,7 +8,7 @@ BZ313 Yazılım Mühendisliği dersi kapsamında **Prasoft Yazılım** için gel
 | API | Node.js 22, Express 5 (REST), Knex, Zod |
 | Veritabanı | PostgreSQL 16 |
 | Kimlik | JWT, bcrypt, rol tabanlı yetki (yonetim / satis / teknik) |
-| Test | Jest, Supertest, Postman |
+| Test | Jest, Supertest, Vitest, Playwright, Postman |
 
 ## Hızlı başlangıç
 
@@ -53,10 +53,14 @@ SEED_CUSTOMERS=16000 SEED_CALLS=50000 npm run seed
 | Komut | Ne yapar |
 |---|---|
 | `npm run dev` | API'yi otomatik yeniden başlatmalı çalıştırır |
-| `npm test` | Testleri `pracrm_test` veritabanında çalıştırır |
+| `npm test` | Birim ve entegrasyon testlerini `pracrm_test` veritabanında çalıştırır |
+| `npm run test:unit` | Yalnızca birim testleri (veritabanı gerekmez) |
+| `npm run test:coverage` | Testleri kod kapsamı tablosuyla çalıştırır |
 | `npm run lint` | Kod denetimi |
 | `npm run migrate:make -- isim` | Yeni migration dosyası açar |
 | `npm run db:reset` | Veritabanını sıfırlar, migration ve seed'i yeniden çalıştırır |
+
+Arayüz testleri `client/` içinde `npm test` ile çalışır. Uçtan uca testler için `e2e/` içinde bir kez `npm install` ve `npx playwright install chromium`, ardından `npm test` çalıştırılır; veritabanı açık olmalı ve `npm run db:reset` yapılmış olmalıdır. API ile arayüz çalışmıyorsa testler bunları kendisi başlatır. Ayrıntılar: [docs/test/test-raporu.md](docs/test/test-raporu.md)
 
 ## Klasör yapısı
 
@@ -71,8 +75,11 @@ server/                 Express API
   src/middleware/       auth, rol, hata yönetimi, dosya yükleme
   src/db/migrations/    şema (değiştirmeyin, yeni migration açın)
   src/db/seeds/         demo verisi
-  tests/                Jest + Supertest
+  tests/                entegrasyon testleri (Jest + Supertest, gerçek veritabanı)
+  tests/unit/           birim testleri (veritabanı gerektirmez)
+e2e/                    uçtan uca testler (Playwright)
 docs/                   raporlar, görüşme tutanakları, API dokümanı
+docs/test/              test raporu, müşteri kabul formu, performans raporu
 ```
 
 Mimari ve kurallar için: [ARCHITECTURE.md](ARCHITECTURE.md)

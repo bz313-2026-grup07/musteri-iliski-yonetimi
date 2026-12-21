@@ -5,13 +5,16 @@ const morgan = require('morgan');
 const config = require('./config');
 const db = require('./db');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const { pathWithoutQuery } = require('./utils/logger');
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: config.clientOrigin }));
 app.use(express.json({ limit: '1mb' }));
-if (config.env === 'development') app.use(morgan('dev'));
+// İstek kaydı adresi sorgu dizesi olmadan yazar: arama metni (müşteri adı, telefon) kayda düşmez.
+morgan.token('path', (req) => pathWithoutQuery(req.originalUrl));
+if (config.env === 'development') app.use(morgan(':method :path :status :response-time ms'));
 
 app.get('/api/health', async (_req, res) => {
   await db.raw('SELECT 1');

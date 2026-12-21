@@ -4,7 +4,8 @@ const { OFFER_STATUS, CURRENCIES } = require('../../constants');
 const STATUSES = Object.values(OFFER_STATUS);
 const MAX_AMOUNT = 999999999999.99; // decimal(14, 2) sütununun sığabileceği en büyük değer
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih YYYY-AA-GG biçiminde olmalı');
+// Takvimde olmayan gün (ör. 2026-02-30) burada reddedilir; veritabanına ulaşıp 500 hatasına yol açmaz.
+const { isoDate } = require('../../utils/schemas');
 
 const statusList = z.string()
   .transform((value) => value.split(',').map((s) => s.trim()).filter(Boolean))

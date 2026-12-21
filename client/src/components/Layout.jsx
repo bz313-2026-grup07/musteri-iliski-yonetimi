@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../auth/useAuth';
+import { visibleMenu } from '../auth/roles';
 import { APP_NAME, COMPANY_NAME, MENU } from '../config';
 import { ROLE_LABELS } from '../constants';
 import { NOTIFICATIONS_CHANGED } from '../notifications';
@@ -28,16 +29,14 @@ function useNotificationCount() {
 }
 
 export default function Layout() {
-  const { user, logout, hasRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
   const notificationCount = useNotificationCount();
 
-  const groups = MENU
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.roles || hasRole(...i.roles)) }))
-    .filter((g) => g.items.length > 0);
+  const groups = visibleMenu(MENU, user);
 
   function toggleMenu() {
     if (window.matchMedia('(max-width: 991.98px)').matches) setMobileOpen((o) => !o);

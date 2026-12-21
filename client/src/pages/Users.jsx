@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { errorMessage } from '../api/client';
+import { fieldErrors as readFieldErrors } from '../utils/fieldErrors';
 import { useAuth } from '../auth/useAuth';
 import { ROLES, ROLE_LABELS } from '../constants';
 import PageHeader from '../components/PageHeader';
@@ -60,13 +61,9 @@ export default function Users() {
       setNotice('Kullanıcı başarıyla oluşturuldu.');
       await loadUsers();
     } catch (err) {
-      const details = err.response?.data?.details || [];
-      const nextErrors = {};
-      details.forEach((item) => {
-        if (item.field) nextErrors[item.field] = item.message;
-      });
+      const nextErrors = readFieldErrors(err);
       setFieldErrors(nextErrors);
-      if (details.length === 0) setError(errorMessage(err));
+      if (Object.keys(nextErrors).length === 0) setError(errorMessage(err));
     } finally {
       setSaving(false);
     }

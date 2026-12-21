@@ -63,7 +63,7 @@ export default function Customers({ initialQuery = '' }) {
         actions={(
           <div role="search">
             <label htmlFor="customer-search" className="visually-hidden">Listede ara</label>
-            <input id="customer-search" type="search" className="form-control form-control-sm" style={{ minWidth: 260 }}
+            <input id="customer-search" type="search" className="form-control form-control-sm" style={{ minWidth: 'min(260px, 100%)' }}
               value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ad, firma, e-posta, telefon, eski no…" />
           </div>
         )}

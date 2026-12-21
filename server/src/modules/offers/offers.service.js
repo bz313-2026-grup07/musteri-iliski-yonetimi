@@ -114,4 +114,4 @@ async function deleteOffer(id, user) {
   return current;
 }
 
-module.exports = { listOffers, getOffer, createOffer, updateOffer, deleteOffer };
+module.exports = { listOffers, getOffer, createOffer, updateOffer, deleteOffer, assertTransition };

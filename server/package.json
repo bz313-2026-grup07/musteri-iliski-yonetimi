@@ -13,12 +13,23 @@
     "seed": "knex seed:run",
     "db:reset": "knex migrate:rollback --all && knex migrate:latest && knex seed:run",
     "test": "jest --runInBand",
+    "test:unit": "jest tests/unit",
+    "test:coverage": "jest --runInBand --coverage",
     "lint": "eslint ."
   },
   "jest": {
     "testEnvironment": "node",
     "setupFiles": [
       "<rootDir>/tests/env.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js",
+      "!src/db/**"
+    ],
+    "coverageReporters": [
+      "text",
+      "text-summary"
     ]
   },
   "dependencies": {

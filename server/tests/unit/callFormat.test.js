@@ -1,8 +1,8 @@
 // Çağrı dosyası biçiminin birim testleri: veritabanı gerektirmez.
 const {
   mapHeader, parseCallRow, parseLocalDateTime, parseDuration, phoneKey, normalizeHeader,
-} = require('../src/modules/imports/callFormat');
-const { detectDelimiter, decode } = require('../src/modules/imports/csv');
+} = require('../../src/modules/imports/callFormat');
+const { detectDelimiter, decode } = require('../../src/modules/imports/csv');
 
 describe('sütun adları', () => {
   test.each([

@@ -34,7 +34,8 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      # Testler kapsam ölçümüyle çalışır; özet tablo iş kaydının sonunda görünür.
+      - run: npm run test:coverage
 
   client:
     runs-on: ubuntu-latest
@@ -50,4 +51,49 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
+
+  e2e:
+    # Uçtan uca testler: gerçek API, gerçek veritabanı ve tarayıcıyla kritik kullanıcı akışları.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pracrm
+          POSTGRES_PASSWORD: pracrm
+          POSTGRES_DB: pracrm
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pracrm"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://pracrm:pracrm@localhost:5432/pracrm
+      JWT_SECRET: ci-secret
+      INTEGRATION_API_KEY: ci-entegrasyon
+      SEED_CUSTOMERS: 300
+      SEED_CALLS: 1000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: server
+      - run: npm ci
+        working-directory: client
+      - run: npm ci
+        working-directory: e2e
+      - run: npm run migrate && npm run seed
+        working-directory: server
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm test
+        working-directory: e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-rapor
+          path: e2e/playwright-report
+          retention-days: 7

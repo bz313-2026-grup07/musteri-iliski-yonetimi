@@ -4,7 +4,8 @@ const { TICKET_STATUS, TICKET_CATEGORY } = require('../../constants');
 const STATUSES = Object.values(TICKET_STATUS);
 const CATEGORIES = Object.values(TICKET_CATEGORY);
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih YYYY-AA-GG biçiminde olmalı');
+// Takvimde olmayan gün (ör. 2026-02-30) burada reddedilir; veritabanına ulaşıp 500 hatasına yol açmaz.
+const { isoDate } = require('../../utils/schemas');
 const userId = z.number().int().positive();
 const subject = z.string().trim().min(3, 'Konu en az 3 karakter olmalı').max(200);
 

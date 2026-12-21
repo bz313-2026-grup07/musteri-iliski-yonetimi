@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { TICKET_STATUSES, TICKET_CATEGORIES } from '../constants';
 import { formatDateTime } from '../utils/format';
+import { fieldErrors as readFieldErrors } from '../utils/fieldErrors';
 
 import PageHeader from '../components/PageHeader';
 import Panel from '../components/Panel';
@@ -118,23 +119,6 @@ export default function Tickets() {
     }));
   }
 
-  function getValidationErrors(err) {
-    const details = err.response?.data?.details;
-
-    if (!Array.isArray(details)) return {};
-
-    const errors = {};
-
-    details.forEach((detail) => {
-      // Sunucu hatanın ait olduğu alanı `field` adıyla gönderir (ör. "subject").
-      if (detail.field) {
-        errors[detail.field] = detail.message;
-      }
-    });
-
-    return errors;
-  }
-
   async function handleCreate(e) {
     e.preventDefault();
 
@@ -160,7 +144,7 @@ export default function Tickets() {
       // Oluşturulan biletin detay sayfasına git
       navigate(`/biletler/${ticket.id}`);
     } catch (err) {
-      const errors = getValidationErrors(err);
+      const errors = readFieldErrors(err);
 
       if (Object.keys(errors).length > 0) {
         setFieldErrors(errors);

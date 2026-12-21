@@ -11,3 +11,7 @@ coverage/
 # Bilet ekleri (sunucu dosya sistemi) - repoya girmez
 server/uploads/*
 !server/uploads/.gitkeep
+
+# Uçtan uca test çıktıları
+e2e/test-results/
+e2e/playwright-report/

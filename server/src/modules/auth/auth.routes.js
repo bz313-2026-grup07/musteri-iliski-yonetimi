@@ -13,6 +13,9 @@ const LOGIN_ATTEMPTS_PER_WINDOW = 20;
 const loginLimiter = rateLimit({
   windowMs: LOGIN_WINDOW_MS,
   limit: LOGIN_ATTEMPTS_PER_WINDOW,
+  // Yalnızca hatalı denemeler sayılır: ofisteki herkes aynı IP'den çıktığı için başarılı girişler de
+  // sayılsaydı sabah 21. çalışan doğru parolayla bile giremezdi.
+  skipSuccessfulRequests: true,
   skip: () => config.env === 'test',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
