@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { errorMessage } from '../api/client';
 import { APP_NAME, COMPANY_NAME } from '../config';
+import prasoftLogo from '../assets/prasoft-logo.png';
 
 const FEATURES = [
   { icon: 'person-vcard', title: 'Müşteri kartı', text: 'Görüşmeler, teklifler, biletler ve çağrılar tek zaman çizelgesinde.' },
@@ -52,8 +53,11 @@ export default function Login() {
     <div className="login">
       <aside className="login-side">
         <div className="login-brand">
-          <span className="brand-mark" aria-hidden="true">P</span>
-          <span className="brand-name">{APP_NAME}</span>
+          <span className="login-logo-box"><img src={prasoftLogo} alt={COMPANY_NAME} className="login-logo" /></span>
+          <span className="login-app">
+            <span className="brand-name">{APP_NAME}</span>
+            <span className="login-app-sub">Müşteri ilişkileri yönetimi</span>
+          </span>
         </div>
 
         <div className="login-pitch">
@@ -79,8 +83,11 @@ export default function Login() {
       <main className="login-form-wrap">
         <div className="login-card">
           <div className="login-brand login-brand-mobile">
-            <span className="brand-mark" aria-hidden="true">P</span>
-            <span className="brand-name">{APP_NAME}</span>
+            <img src={prasoftLogo} alt={COMPANY_NAME} className="login-logo" />
+            <span className="login-app">
+              <span className="brand-name">{APP_NAME}</span>
+              <span className="login-app-sub">Müşteri ilişkileri yönetimi</span>
+            </span>
           </div>
 
           <form className="login-form" onSubmit={onSubmit} noValidate>

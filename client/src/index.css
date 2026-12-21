@@ -621,7 +621,8 @@ main:focus {
 .login {
   --login-dark: #1f2421;
   --login-dark-hover: #2e3531;
-  --login-accent: #8fcbb0;
+  --login-accent: #ff5a5f;
+  --login-red: #e30613;
   --login-warm: #f6f4ef;
   min-height: 100vh;
   display: grid;
@@ -641,12 +642,27 @@ main:focus {
   align-items: center;
   gap: 12px;
 }
-.login-brand .brand-mark {
-  width: 44px;
-  height: 44px;
-  font-size: 1.3rem;
-  color: var(--login-dark);
-  background: var(--login-accent);
+.login-logo-box {
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: inline-flex;
+}
+.login-logo {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+.login-app {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+.login-app-sub {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
 }
 .login-pitch h1 {
   font-size: 2.5rem;
@@ -694,7 +710,7 @@ main:focus {
   place-items: center;
   font-size: 1.05rem;
   color: var(--login-accent);
-  border: 1px solid rgba(143, 203, 176, 0.45);
+  border: 1px solid rgba(255, 90, 95, 0.45);
 }
 .login-company {
   color: rgba(255, 255, 255, 0.45);
@@ -720,6 +736,12 @@ main:focus {
 }
 .login-brand-mobile .brand-name {
   color: var(--text);
+}
+.login-brand-mobile .login-app {
+  border-left-color: var(--line);
+}
+.login-brand-mobile .login-app-sub {
+  color: var(--muted);
 }
 .login-title {
   font-size: 1.6rem;
