@@ -9,7 +9,7 @@ const password = z.string().min(8, 'Parola en az 8 karakter olmalı');
 
 const createUserSchema = z.object({
   fullName,
-  email: z.string().trim().toLowerCase().email(),
+  email: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi girilmeli'),
   password,
   role,
   extension: extension.optional(),
