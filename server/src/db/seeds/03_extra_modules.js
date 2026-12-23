@@ -33,19 +33,33 @@ exports.seed = async function seed(knex) {
     }
   }
 
-  // Hosting: her 25. müşteriye bir hizmet; bitiş tarihleri bugünün 30 gün öncesinden 1 yıl sonrasına yayılır.
+  // Hosting: yalnızca onaylanmış teklifi olan, yani gerçekten hizmet alan müşterilere hizmet verilir.
+  // Her birinin bir alan adı ve buna bağlı bir hizmeti (hosting, SSL veya e-posta) olur. Alan adı firma adının
+  // ilk iki sözcüğünden türetilir (ör. Aydın Kozmetik -> aydinkozmetik.com.tr); aynı adı taşıyan firmalara
+  // numara eklenir. Bitiş tarihleri bugünün 30 gün öncesinden 1 yıl sonrasına yayılır.
   await knex.raw(`
+    WITH musteri AS (
+      SELECT c.id,
+             lower(translate(split_part(c.company, ' ', 1) || split_part(c.company, ' ', 2),
+                             'ÇĞİIÖŞÜçğıöşü', 'CGIIOSUcgiosu')) AS base
+        FROM customers c
+       WHERE c.id IN (SELECT customer_id FROM offers WHERE status = 'onaylandi')
+    ), alan AS (
+      SELECT id, base || CASE WHEN rn > 1 THEN rn::text ELSE '' END || '.com.tr' AS domain
+        FROM (SELECT id, base, row_number() OVER (PARTITION BY base ORDER BY id) AS rn FROM musteri) x
+    )
     INSERT INTO hosting_services (customer_id, kind, name, provider, start_date, end_date, price, currency, auto_renew)
-    SELECT c.id,
-           (ARRAY['hosting','alan_adi','ssl','eposta'])[1 + (c.id / 25) % 4],
-           lower(split_part(c.company, ' ', 1)) || '.com.tr ' || (ARRAY['hosting','alan adı','SSL','e-posta'])[1 + (c.id / 25) % 4],
-           (ARRAY['Natro','Turhost','Güzel Hosting','İsimtescil'])[1 + (c.id / 25) % 4],
-           d.end_date - 365, d.end_date,
-           (ARRAY[2400, 350, 900, 1800])[1 + (c.id / 25) % 4],
-           'TRY', (c.id / 25) % 3 = 0
-      FROM customers c,
-      LATERAL (SELECT ((now() AT TIME ZONE 'Europe/Istanbul')::date - 30 + (abs(hashint4(c.id)) % 395))::date AS end_date) d
-     WHERE c.id % 25 = 0
+    SELECT a.id, k.kind, a.domain || ' ' || k.label, k.provider, d.end_date - 365, d.end_date, k.price, 'TRY',
+           (a.id + k.n) % 3 = 0
+      FROM alan a,
+      LATERAL (VALUES (0), (1 + abs(hashint4(a.id)) % 3)) AS secim(n),
+      LATERAL (SELECT secim.n AS n,
+                      (ARRAY['alan_adi','hosting','ssl','eposta'])[1 + secim.n] AS kind,
+                      (ARRAY['alan adı','hosting','SSL','e-posta'])[1 + secim.n] AS label,
+                      (ARRAY['Turhost','Natro','Güzel Hosting','İsimtescil'])[1 + secim.n] AS provider,
+                      (ARRAY[350, 2400, 900, 1800])[1 + secim.n] AS price) k,
+      LATERAL (SELECT ((now() AT TIME ZONE 'Europe/Istanbul')::date - 30
+                       + (abs(hashint4(a.id * 7 + k.n)) % 395))::date AS end_date) d
   `);
 
   // Anketler: tamamlanan biletlerden sonra teknik ekip, görüşmelerden sonra satış ekibi puan alır.

@@ -108,7 +108,19 @@ Testler ve aşağıdaki ölçüm yalnızca üretilmiş sahte verilerle (`@ornek.
 
 ## Performans (kabul ölçütü)
 
-Yerel ölçüm, 16.000 satırlık sahte müşteri dosyası (8 sütun):
+Ölçüm, 16.000 satırlık sahte müşteri dosyasıyla (8 sütun) yapılmıştır. Dosya her çalıştırmada aynı
+şekilde üretilir; ölçüm API çalışırken `server` klasöründe şu komutla tekrarlanabilir:
+
+```bash
+npm run db:reset
+npm run perf:aktarim
+```
+
+Komut dosyayı üretir, Veri Aktarımı sayfasının kullandığı uç noktaya üç kez yükler ve her
+yüklemenin süresini ve sonucunu tablo olarak yazar. Üretilen müşteri numaraları `PERF-` ile başlar;
+ölçümden sonra demo veriye dönmek için yeniden `npm run db:reset` çalıştırılır.
+
+Yerel ölçüm sonuçları:
 
 | Senaryo | Süre | Sonuç |
 |---|---|---|

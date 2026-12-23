@@ -25,7 +25,21 @@ function listAssignableUsers(ticketId) {
     .orderBy('full_name');
 }
 
+// Benzersiz alanlar veritabanında da korunur; burada önceden bakılması, hatanın ilgili alanın altında gösterilmesi içindir.
+async function assertUnique({ email, extension }, exceptId = null) {
+  const details = [];
+  const taken = (column, value) => db('users').where(column, value).whereNot('id', exceptId ?? 0).first('id');
+  if (email && await taken('email', email)) {
+    details.push({ field: 'email', message: 'Bu e-posta adresi başka bir kullanıcıda kayıtlı' });
+  }
+  if (extension && await taken('extension', extension)) {
+    details.push({ field: 'extension', message: 'Bu dahili numara başka bir kullanıcıda kayıtlı' });
+  }
+  if (details.length) throw badRequest('Doğrulama hatası', details);
+}
+
 async function createUser({ fullName, email, password, role, extension }) {
+  await assertUnique({ email, extension });
   const [user] = await db('users')
     .insert({
       full_name: fullName,
@@ -50,6 +64,7 @@ function assertNotLockingSelf(targetId, currentUserId, input) {
 
 async function updateUser(id, input, currentUserId) {
   assertNotLockingSelf(id, currentUserId, input);
+  await assertUnique({ extension: input.extension }, id);
 
   const changes = { updated_at: db.fn.now() };
   if (input.fullName) changes.full_name = input.fullName;

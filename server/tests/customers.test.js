@@ -63,6 +63,19 @@ describe('Müşteri modülü', () => {
     expect(res.body.data[0].title).toMatch(/^TKT-000001/);
   });
 
+  test('timeline fatura ve anketi de gösterir; fatura teknik role gösterilmez', async () => {
+    await db('invoices').insert({ invoice_no: 'PRA2026000000001', customer_id: createdId, issue_date: '2026-11-12', amount: 1000 });
+    await db('surveys').insert({ customer_id: createdId, score: 5, comment: 'Çok hızlı', channel: 'telefon', collected_by: 4, collected_at: '2026-11-15T10:00:00Z' });
+
+    const satisRes = await request(app).get(`/api/customers/${createdId}/timeline`).set(auth(satis));
+    expect(satisRes.body.data.map((r) => r.type)).toEqual(['survey', 'invoice', 'ticket', 'offer', 'interaction']);
+    expect(satisRes.body.data[0]).toMatchObject({ title: 'Memnuniyet puanı 5/5', body: 'Çok hızlı' });
+    expect(satisRes.body.data[1]).toMatchObject({ title: 'Fatura PRA2026000000001', subtype: 'bekliyor' });
+
+    const teknikRes = await request(app).get(`/api/customers/${createdId}/timeline`).set(auth(teknik));
+    expect(teknikRes.body.data.map((r) => r.type)).toEqual(['survey', 'ticket', 'offer', 'interaction']);
+  });
+
   test('satis silemez (403), yonetim siler (204)', async () => {
     expect((await request(app).delete(`/api/customers/${createdId}`).set(auth(satis))).status).toBe(403);
     expect((await request(app).delete(`/api/customers/${createdId}`).set(auth(yonetim))).status).toBe(204);

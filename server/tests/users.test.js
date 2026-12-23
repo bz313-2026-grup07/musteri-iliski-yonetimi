@@ -95,6 +95,52 @@ describe('Kullanıcı yönetimi yetkilendirmesi', () => {
     expect(res.body.details.map((item) => item.field)).toEqual(
       expect.arrayContaining(['email', 'password']),
     );
+    expect(res.body.details.find((item) => item.field === 'email').message)
+      .toBe('Geçerli bir e-posta adresi girilmeli');
+  });
+
+  test('dahili numarayla kullanıcı oluşturulur, aynı numara ikinci kullanıcıya verilemez', async () => {
+    const token = await tokenFor('yonetim');
+    const create = (email, extension) => request(app)
+      .post('/api/users')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ fullName: 'Dahili Deneme', email, password: 'Parola123!', role: 'satis', extension });
+
+    const first = await create('dahili1@pracrm.test', '4501');
+    expect(first.status).toBe(201);
+    expect(first.body.data.extension).toBe('4501');
+
+    const second = await create('dahili2@pracrm.test', '4501');
+    expect(second.status).toBe(400);
+    expect(second.body.details).toEqual([
+      { field: 'extension', message: 'Bu dahili numara başka bir kullanıcıda kayıtlı' },
+    ]);
+
+    const sameEmail = await create('dahili1@pracrm.test', '4502');
+    expect(sameEmail.status).toBe(400);
+    expect(sameEmail.body.details[0].field).toBe('email');
+  });
+
+  test('dahili numara güncellenir; kullanıcının kendi numarası çakışma sayılmaz, boş değer numarayı kaldırır', async () => {
+    const token = await tokenFor('yonetim');
+    const auth = { Authorization: `Bearer ${token}` };
+    const created = await request(app).post('/api/users').set(auth)
+      .send({ fullName: 'Numara Değişen', email: 'dahili3@pracrm.test', password: 'Parola123!', role: 'teknik', extension: '4601' });
+    const id = created.body.data.id;
+
+    const same = await request(app).patch(`/api/users/${id}`).set(auth).send({ extension: '4601' });
+    expect(same.status).toBe(200);
+
+    const taken = await request(app).patch(`/api/users/${id}`).set(auth).send({ extension: '4501' });
+    expect(taken.status).toBe(400);
+    expect(taken.body.details[0].field).toBe('extension');
+
+    const short = await request(app).patch(`/api/users/${id}`).set(auth).send({ extension: '7' });
+    expect(short.status).toBe(400);
+
+    const cleared = await request(app).patch(`/api/users/${id}`).set(auth).send({ extension: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.extension).toBeNull();
   });
 
   test('yönetici başka kullanıcının rolünü değiştirebilir', async () => {

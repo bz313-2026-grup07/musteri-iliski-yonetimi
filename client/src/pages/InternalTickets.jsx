@@ -10,7 +10,7 @@ import Panel from '../components/Panel';
 import Pagination from '../components/Pagination';
 import Field from '../components/extra/Field';
 import { control } from '../utils/control';
-import PrototypeNote from '../components/extra/PrototypeNote';
+import PageHint from '../components/extra/PageHint';
 
 const PAGE_SIZE = 25;
 const STATUS = byValue(INTERNAL_TICKET_STATUSES);
@@ -99,7 +99,7 @@ export default function InternalTickets() {
           {showForm ? 'Formu kapat' : 'Yeni talep'}
         </button>
       </PageHeader>
-      <PrototypeNote>Müşteri biletlerinden ayrı tutulur; müşteri bu talepleri görmez.</PrototypeNote>
+      <PageHint>Şirket içi talepler müşteri biletlerinden ayrı tutulur; müşteri bu talepleri görmez.</PageHint>
 
       {showForm && (
         <Panel title="Yeni talep" icon="plus-circle" color="amber">
