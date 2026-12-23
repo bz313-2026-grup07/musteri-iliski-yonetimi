@@ -72,6 +72,8 @@ Tarayıcıda **http://localhost:5173** açılır. Kurulumun doğru olduğunu `se
 | satis1@pracrm.test, satis2@pracrm.test | Satış |
 | teknik@pracrm.test | Teknik |
 
+Demo veride alıştırma ve sunum için geçmişi elle yazılmış 10 müşteri de bulunur (`server/src/db/seeds/04_practice_customers.js`); telefonları `05000000101` ile `05000000110` arasındadır.
+
 Fizibilitedeki hacimle (16.000 müşteri, 50.000 çağrı) denemek için:
 ```bash
 SEED_CUSTOMERS=16000 SEED_CALLS=50000 npm run seed
